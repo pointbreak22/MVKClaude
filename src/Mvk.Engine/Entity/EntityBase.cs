@@ -618,6 +618,14 @@ namespace Mvk.Engine.Entity
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void Fall(float distance, float motionY) { }
 
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Урон от падения (Vge 6601ccb)
+        /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
+        /// <param name="distance">Расстояние падения в блоках</param>
+        /// <param name="softness">Мягкость под ногами</param>
+        protected virtual void _FallDamage(float rate, float distance, float softness) { }
+
         #endregion
 
         #region Tracker

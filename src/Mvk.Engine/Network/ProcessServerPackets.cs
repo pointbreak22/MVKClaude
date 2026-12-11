@@ -108,6 +108,7 @@ namespace Mvk.Engine.Network
                     case 0x0A: _Handle0APlayerAnimation(sp.Side, (PacketC0APlayerAnimation)sp.Packet); break;
                     case 0x0B: _Handle0BBlocking(sp.Side, (PacketC0BBlocking)sp.Packet); break;
                     case 0x0C: _Handle0CHandControl(sp.Side, (PacketC0CHandControl)sp.Packet); break;
+                    case 0x0D: _server.Players.FindPlayerBySocket(sp.Side!)?.PacketPlayerFall((PacketC0DPlayerFall)sp.Packet); break;
                     case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
                     case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
                     case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;

@@ -62,6 +62,14 @@ namespace Mvk.Game.Entity.List
         /// </summary>
         public override void Respawn() => Vitals.Respawn(this);
 
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Урон от падения, кроме первого приземления после входа в мир или возрождения
+        /// </summary>
+        protected override void _FallDamage(float rate, float distance, float softness)
+        {
+            if (!Vitals.IgnoreFall()) base._FallDamage(rate, distance, softness);
+        }
+
         public PlayerServerMvk(string login, string token, SocketSide socket, GameServer server) 
             : base(login, token, socket, server)
         {

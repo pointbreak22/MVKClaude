@@ -70,6 +70,7 @@ namespace Mvk.Engine.Network
                 case 0x0A: return new PacketC0APlayerAnimation();
                 case 0x0B: return new PacketC0BBlocking();
                 case 0x0C: return new PacketC0CHandControl();
+                case 0x0D: return new PacketC0DPlayerFall();
                 case 0x0E: return new PacketC0EClickWindow();
                 case 0x14: return new PacketC14Message();
                 case 0x15: return new PacketC15PlayerSetting();

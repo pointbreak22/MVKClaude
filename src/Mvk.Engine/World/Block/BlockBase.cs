@@ -243,6 +243,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public float Slipperiness { get; private set; } = .6f;
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Мягкость: 1 — жёсткий (по умолчанию), 0 — урона от падения нет (Vge 6601ccb)
+        /// </summary>
+        public float Softness { get; private set; } = 1f;
+        /// <summary>
         /// Горючесть материала
         /// </summary>
         public bool Combustibility { get; private set; } = false;
@@ -371,6 +375,7 @@ namespace Mvk.Engine.World.Block
                     if (json.IsKey(Ctb.BiomeColor)) BiomeColor = json.GetBool();
                     if (json.IsKey(Ctb.Shadow)) Shadow = json.GetBool();
                     if (json.IsKey(Ctb.IsDestorySecond)) IsDestorySecond = json.GetBool();
+                    if (json.IsKey(Ctb.Softness)) Softness = json.GetFloat();
                     if (json.IsKey(Ctb.NoCollision)) IsCollidable = !json.GetBool();
                     if (json.IsKey(Ctb.FactorSlow))
                     {
@@ -486,6 +491,28 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetAddLiquidMet(int met) => (met >> 12) & 0xF;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Есть ли жидкость в блоке (своя или дополнительная), Vge 028a101
+        /// </summary>
+        public bool IsLiquid(BlockState blockState) => Material.Liquid || IsAddLiquid(blockState.Met);
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Закрывает ли жидкость этого блока глаза на высоте eyeY (Vge 028a101): цельный блок жидкости —
+        /// да; неполный — если глаза ниже уровня или сверху тоже жидкость
+        /// </summary>
+        public bool IsLiquidEye(BlockState blockState, float eyeY, BlockPos blockPos, WorldBase world)
+        {
+            int met;
+            if (Material.Liquid) met = blockState.Met & 0xF;
+            else if (IsAddLiquid(blockState.Met)) met = GetAddLiquidMet(blockState.Met);
+            else return false;
+            if (met == 0) return true;
+            if (eyeY - (int)eyeY < met / 16f) return true;
+            blockPos.Y++;
+            BlockState up = world.GetBlockState(blockPos);
+            return up.GetBlock().IsLiquid(up);
+        }
 
         /// <summary>
         /// Сгенерировать параметры блока, внося данные доп жидкости

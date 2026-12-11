@@ -69,6 +69,20 @@ namespace Mvk.Engine.Entity
         /// FBLRSnJSp
         /// </summary>
         private byte _flagMovement;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Запас воздуха
+        /// </summary>
+        private int _air = DamageBase.AirDefault;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Задать запас воздуха
+        /// </summary>
+        public override void SetAir(int air) => _air = air;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Запас воздуха
+        /// </summary>
+        public override int GetAir() => _air;
 
         /// <summary>
         /// Инициализация на сервере, после всех инициализаций

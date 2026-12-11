@@ -73,6 +73,22 @@ namespace Mvk.Game.Entity.Player
         /// Гибель обработана: экран «Вы погибли» показан, ждём пакета возрождения
         /// </summary>
         private bool _dead;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Такты, в которые первое приземление не ранит (после входа в мир и возрождения)
+        /// </summary>
+        private int _fallGrace = _FallGraceTicks;
+        private const int _FallGraceTicks = 600;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Пропустить ли урон этого приземления: первое приземление после входа в мир или возрождения
+        /// (игрок появляется над точкой спавна и падает к земле)
+        /// </summary>
+        public bool IgnoreFall()
+        {
+            if (_fallGrace <= 0) return false;
+            _fallGrace = 0;
+            return true;
+        }
 
         /// <summary>
         /// Точка возрождения (как первый спавн игрока, PlayerServerMvk.CreatePlayer)
@@ -138,6 +154,8 @@ namespace Mvk.Game.Entity.Player
             _dead = false;
             player.SetHealth(player.GetHealthMax());
             player.SetStamina(PlayerBase.StaminaMax);
+            player.SetAir(Mvk.Engine.Entity.DamageBase.AirDefault);
+            _fallGrace = _FallGraceTicks;
             _healthPrev = player.GetHealth();
             _healTicks = 0;
             player.SetHandPose(false);
@@ -156,6 +174,7 @@ namespace Mvk.Game.Entity.Player
         {
             Config c = _Cfg;
             float health = player.GetHealth();
+            if (_fallGrace > 0) _fallGrace--;
             // [ПОВЕДЕНИЕ] Мёртвый игрок ждёт возрождения с экрана «Вы погибли»; гибель без урона (вход в мир
             // мёртвым, здоровье задано напрямую) тоже открывает экран
             if (health <= 0 && !player.CreativeMode && !player.IsSpectator())

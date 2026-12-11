@@ -578,6 +578,12 @@ namespace Mvk.Engine.Entity.Player
         public virtual void Respawn() { }
 
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Пакет падения игрока: урон по скорости и мягкости, присланным клиентом (Vge 6601ccb)
+        /// </summary>
+        public void PacketPlayerFall(PacketC0DPlayerFall packet)
+            => _FallDamage(packet.Rate, packet.Distance, packet.Softness);
+
+        /// <summary>
         /// [ПОВЕДЕНИЕ] Игрок погиб (сервер): экран «Вы погибли» у игрока, сообщение всем и в лог
         /// </summary>
         public void OnDeathPlayerServer(string message)

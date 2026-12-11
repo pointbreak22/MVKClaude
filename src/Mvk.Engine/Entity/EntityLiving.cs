@@ -300,6 +300,53 @@ namespace Mvk.Engine.Entity
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual float GetEyeHeight() => SizeLiving.GetEye();
 
+        #region Fall Air
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Приземление: мягкость под ногами (в жидкости 0) и урон от падения (Vge 6601ccb)
+        /// </summary>
+        public override void Fall(float distance, float motionY)
+        {
+            WorldBase world = _FallWorld();
+            if (world == null) return;
+            BlockPos feet = new BlockPos(PosX, PosY, PosZ);
+            BlockState state = world.GetBlockState(feet);
+            float softness;
+            if (state.GetBlock().IsLiquid(state)) softness = 0;
+            else softness = world.GetBlockState(new BlockPos(PosX, PosY - .5f, PosZ)).GetBlock().Softness;
+            _FallDamage(motionY, distance, softness);
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Мир, где проверяется место приземления (у моба — мир сервера, у своего игрока — мир клиента)
+        /// </summary>
+        protected virtual WorldBase _FallWorld() => GetWorldServer();
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Урон от падения по формуле автора: с ~7 блоков (скорость меньше -1,4), 20 блоков — 11 урона
+        /// </summary>
+        protected override void _FallDamage(float rate, float distance, float softness)
+        {
+            if (softness <= 0 || rate >= -1.4f || Damage == null) return;
+            float damage = -rate;
+            damage = 3.1f * (damage * damage - 1.96f);
+            damage = Mth.Floor(damage * 2f) / 2f + 1;
+            damage *= softness;
+            Damage.OnAttack((byte)EnumDamageSource.Fall, -2, damage);
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Задать запас воздуха (Vge 2f3af2e)
+        /// </summary>
+        public virtual void SetAir(int air) { }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Запас воздуха, полный — DamageBase.AirDefault
+        /// </summary>
+        public virtual int GetAir() => DamageBase.AirDefault;
+
+        #endregion
+
         
 
         #endregion

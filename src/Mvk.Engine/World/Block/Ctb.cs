@@ -29,6 +29,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public const string Translucent = "Translucent";
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Мягкость: 1 — жёсткий (по умолчанию), 0 — урона от падения нет (float)
+        /// </summary>
+        public const string Softness = "Softness";
+        /// <summary>
         /// Блок должен использовать самое яркое значение соседнего света как свое собственное, листва, вода, стекло. (bool)
         /// </summary>
         public const string UseNeighborBrightness = "UseNeighborBrightness";

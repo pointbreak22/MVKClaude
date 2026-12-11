@@ -66,7 +66,7 @@ namespace Mvk.Game.Client.Gui
 
             _inventoryPlayer = _game.Player.Inventory as InventoryPlayerMvk;
             _gunCooldown = new HudGunCooldown(_game, _inventoryPlayer, new MeshGuiColor(renderMvk));
-            _vitals = new HudVitals(_game, new MeshGuiColor(renderMvk));
+            _vitals = new HudVitals(_game, new MeshGuiColor(renderMvk), new MeshGuiColor(renderMvk));
 
             // Изменён лимит карманов
             _inventoryPlayer.LimitPocketChanged += (sender, e) => _RenderInventoryBg();
@@ -177,11 +177,17 @@ namespace Mvk.Game.Client.Gui
             base.Draw(timeIndex);
 
             Render.DepthOff();
-            // Фон
             _renderMvk.ShaderBindGuiColor();
+            // [ПОВЕДЕНИЕ] Вспышка урона под HUD
+            if (_vitals.BuildFlash(_game.DeltaTimeFrame))
+            {
+                _renderMvk.FontMain.BindTexture();
+                _vitals.DrawFlash();
+            }
+            // Фон
             _renderMvk.BindTextureHud();
             _meshInventoryBg.Draw();
-            // [ПОВЕДЕНИЕ] Полоски здоровья и выносливости над слотами (выживание)
+            // [ПОВЕДЕНИЕ] Полоски здоровья, выносливости и воздуха над слотами (выживание)
             if (_vitals.Build(_game.DeltaTimeFrame))
             {
                 _renderMvk.FontMain.BindTexture();

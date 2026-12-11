@@ -1059,7 +1059,8 @@ namespace Mvk.Engine.Entity.Player
             // 12-13 блока = -1,810864
             // 14-15 блока = -1,931447
             // 16 блока = -2,049618
-            Console.WriteLine("FallDetection " + distance + " " + motionY);
+            // [ПОВЕДЕНИЕ] Мягкость места и пакет падения серверу (Vge 6601ccb)
+            base.Fall(distance, motionY);
 
             //ClientWorld.ClientMain.TrancivePacket(new PacketC0CPlayerAction(PacketC0CPlayerAction.EnumAction.Fall, fallDistanceResult));
             _game.World.ParticleDiggingBlock(_game.World.GetBlockState(
@@ -1070,6 +1071,17 @@ namespace Mvk.Engine.Entity.Player
         }
 
         #endregion
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Место приземления проверяется в мире клиента
+        /// </summary>
+        protected override WorldBase _FallWorld() => _game.World;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Урон от падения считает сервер: отправить ему скорость, расстояние и мягкость
+        /// </summary>
+        protected override void _FallDamage(float rate, float distance, float softness)
+            => _game.TrancivePacket(new PacketC0DPlayerFall(rate, distance, softness));
 
         #region Death
 

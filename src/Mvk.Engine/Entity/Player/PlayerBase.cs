@@ -70,13 +70,24 @@ namespace Mvk.Engine.Entity.Player
         /// </summary>
         public const float StaminaMax = 100;
 
-        protected override int _MetaDataCount() => 3;
+        protected override int _MetaDataCount() => 4;
 
         protected override void _InitMetaData()
         {
             base._InitMetaData();
             MetaData.Set(2, StaminaMax);
+            MetaData.Set(3, DamageBase.AirDefault);
         }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Задать запас воздуха (поле метаданных 3, Vge 2f3af2e)
+        /// </summary>
+        public override void SetAir(int air) => MetaData.UpdateObject(3, (short)air);
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Запас воздуха (поле метаданных 3)
+        /// </summary>
+        public override int GetAir() => MetaData.GetShort(3);
 
         /// <summary>
         /// [ПОВЕДЕНИЕ] Выносливость 0..StaminaMax (поле метаданных 2)

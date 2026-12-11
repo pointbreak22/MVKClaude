@@ -10,6 +10,11 @@ namespace Mvk.Engine.Entity
     public abstract class DamageBase
     {
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Полный запас воздуха в тактах (Vge 2f3af2e)
+        /// </summary>
+        public const short AirDefault = 300;
+
+        /// <summary>
         /// Имеется ли у сущности иммунитет от горения в огне и лаве
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
