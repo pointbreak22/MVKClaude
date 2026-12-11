@@ -91,5 +91,10 @@
         /// </summary>
         public virtual void YesNo(ScreenBase parent, string text) 
             => window.ScreenCreate(new ScreenYesNo(window, parent, text), false);
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Создать скрин «Вы погибли»
+        /// </summary>
+        public virtual void YouDied(string text) => window.ScreenCreate(new ScreenYouDied(window, text));
     }
 }

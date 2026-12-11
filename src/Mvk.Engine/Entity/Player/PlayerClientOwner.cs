@@ -1071,6 +1071,48 @@ namespace Mvk.Engine.Entity.Player
 
         #endregion
 
+        #region Death
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Текст причины смерти или окончания игры
+        /// </summary>
+        public string TextDeathOrFinish { get; private set; } = "";
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Открыть ли экран «Вы погибли»
+        /// </summary>
+        private bool _flagYouDiedScreen;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Пакет статуса игрока: погиб или конец игры
+        /// </summary>
+        public void PacketDeathOrFinish(PacketS19DeathOrFinish packet)
+        {
+            TextDeathOrFinish = packet.Text;
+            if (packet.Die)
+            {
+                SetHealth(0);
+                _flagYouDiedScreen = true;
+            }
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Пора ли открыть экран «Вы погибли» (флаг сбрасывается)
+        /// </summary>
+        public bool IsYouDiedScreen()
+        {
+            if (!_flagYouDiedScreen) return false;
+            _flagYouDiedScreen = false;
+            return true;
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Попросить сервер возродить игрока
+        /// </summary>
+        public void Respawn() => _game.TrancivePacket(new PacketC16Respawn());
+
+        #endregion
+
         #region Packet
 
         /// <summary>

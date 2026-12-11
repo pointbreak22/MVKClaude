@@ -2,7 +2,7 @@
 Клиент (окно, GUI, рендер, экраны загрузки) остаётся на этап 5 (Mvk.Game.Client)."""
 import os, re, sys, fnmatch
 from portconv import convert, read
-root = r"E:\Projects\Games\MvkClaude"
+root = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r""
 src = os.path.join(root, r"original\src\Mvk2")
 dst = os.path.join(root, r"src\Mvk.Game")
 

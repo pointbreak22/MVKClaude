@@ -111,6 +111,7 @@ namespace Mvk.Engine.Network
                     case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
                     case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
                     case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
+                    case 0x16: _server.Players.FindPlayerBySocket(sp.Side!)?.Respawn(); break;
                     case 0x20: _Handle20AcknowledgeChunks(sp.Side, (PacketC20AcknowledgeChunks)sp.Packet); break;
                 }
             }

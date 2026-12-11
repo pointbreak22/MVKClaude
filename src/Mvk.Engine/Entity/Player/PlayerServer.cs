@@ -573,6 +573,21 @@ namespace Mvk.Engine.Entity.Player
         public enum StaminaAction { Attack, Throw }
 
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Возрождение игрока по пакету клиента (кнопка экрана «Вы погибли»); точку и параметры задаёт игра
+        /// </summary>
+        public virtual void Respawn() { }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Игрок погиб (сервер): экран «Вы погибли» у игрока, сообщение всем и в лог
+        /// </summary>
+        public void OnDeathPlayerServer(string message)
+        {
+            if (GetHealth() > 0) SetHealth(0);
+            SendPacket(new PacketS19DeathOrFinish(message, true));
+            _server.Players.SendToAllMessage(Realms.ChatStyle.Red + message);
+        }
+
+        /// <summary>
         /// [ПОВЕДЕНИЕ] Потратить выносливость на действие; множитель силы действия (1 — в полную силу)
         /// </summary>
         public virtual float StaminaFactor(StaminaAction action) => 1;

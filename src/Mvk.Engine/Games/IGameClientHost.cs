@@ -50,6 +50,10 @@ namespace Mvk.Engine.Games
         /// </summary>
         void OpenInGameMenu();
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Открыть экран «Вы погибли» с причиной смерти
+        /// </summary>
+        void OpenYouDied(string text);
+        /// <summary>
         /// Закрыть текущий экран (загрузки)
         /// </summary>
         void ScreenClose();

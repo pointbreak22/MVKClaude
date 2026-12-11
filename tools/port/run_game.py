@@ -1,6 +1,6 @@
 """Пересобирает src/Mvk.Game с нуля: перенос из original/src/Mvk2, новые файлы game_new/, швы game_seam*.py."""
 import os, shutil, subprocess, sys
-root = r"E:\Projects\Games\MvkClaude"
+root = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r""
 game = os.path.join(root, r"src\Mvk.Game")
 g = os.path.join(root, r"tools\port")
 for name in os.listdir(game):

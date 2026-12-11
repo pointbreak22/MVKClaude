@@ -394,9 +394,13 @@ namespace Mvk.Desktop
                         if (name.StartsWith("Mouse"))
                         {
                             // Кнопки игры оригинала, мимо раскладки мыши хоста
+                            // MouseLeft@N — ниже центра экрана на N единиц интерфейса (кнопки экранов, например «Возродиться»)
+                            int at = name.IndexOf('@');
+                            int y = app.App.View.Height / 2 + (at > 0 ? int.Parse(name.Substring(at + 1)) * app.App.View.Si : 0);
+                            if (at > 0) name = name.Substring(0, at);
                             var button = name == "MouseLeft" ? Mvk.Engine.Actions.MouseButton.Left : Mvk.Engine.Actions.MouseButton.Right;
-                            if (down) app.App.OnMouseDown(button, app.App.View.Width / 2, app.App.View.Height / 2);
-                            else app.App.OnMouseUp(button, app.App.View.Width / 2, app.App.View.Height / 2);
+                            if (down) app.App.OnMouseDown(button, app.App.View.Width / 2, y);
+                            else app.App.OnMouseUp(button, app.App.View.Width / 2, y);
                             return;
                         }
                         var key = Enum.Parse<Mvk.Engine.Actions.Keys>(name);

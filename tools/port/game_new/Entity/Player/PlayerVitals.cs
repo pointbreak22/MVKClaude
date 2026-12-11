@@ -1,6 +1,7 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using Mvk.Core.Json;
+using Mvk.Engine.Entity;
 using Mvk.Engine.Entity.Player;
 using Mvk.Engine.Util;
 using Mvk.Game.Entity.List;
@@ -32,7 +33,6 @@ namespace Mvk.Game.Entity.Player
             public int StaminaDelay = 20;
             public float StaminaRegen = .8f;
             public float WeakFactor = .5f;
-            public int RespawnDelay = 20;
             public bool DropOnDeath;
 
             public static Config Load()
@@ -55,7 +55,6 @@ namespace Mvk.Game.Entity.Player
                     if (s.IsKey("StaminaDelay")) c.StaminaDelay = s.GetInt("StaminaDelay");
                     if (s.IsKey("StaminaRegen")) c.StaminaRegen = s.GetFloat("StaminaRegen");
                     if (s.IsKey("WeakFactor")) c.WeakFactor = s.GetFloat("WeakFactor");
-                    if (s.IsKey("RespawnDelay")) c.RespawnDelay = Math.Clamp(s.GetInt("RespawnDelay"), 1, 50);
                     if (s.IsKey("DropOnDeath")) c.DropOnDeath = s.GetBool("DropOnDeath");
                 }
                 catch (Exception)
@@ -70,7 +69,10 @@ namespace Mvk.Game.Entity.Player
         private static Config _Cfg => _config ??= Config.Load();
 
         private float _healthPrev = -1;
-        private int _deadTicks;
+        /// <summary>
+        /// Гибель обработана: экран «Вы погибли» показан, ждём пакета возрождения
+        /// </summary>
+        private bool _dead;
 
         /// <summary>
         /// Точка возрождения (как первый спавн игрока, PlayerServerMvk.CreatePlayer)
@@ -98,11 +100,42 @@ namespace Mvk.Game.Entity.Player
         }
 
         /// <summary>
-        /// Возрождение: полные здоровье и выносливость, точка спавна, сброс блока и натяжения, сообщение
+        /// [ПОВЕДЕНИЕ] Гибель игрока (из урона или при входе в мир мёртвым): штраф DropOnDeath, сброс позы руки,
+        /// экран «Вы погибли» с причиной у игрока и сообщение всем (как в Vge d35bc91)
         /// </summary>
-        private void _Respawn(PlayerServerMvk player)
+        public void OnDeath(PlayerServerMvk player, byte source, EntityLiving? attacker)
         {
-            _deadTicks = 0;
+            if (_dead || player.CreativeMode || player.IsSpectator()) return;
+            _dead = true;
+            // [ПОВЕДЕНИЕ] Штраф за смерть (по умолчанию выключен, DropOnDeath): карманы, левая рука и рюкзак
+            // выпадают на месте гибели, одежда остаётся
+            if (_Cfg.DropOnDeath) _DropInventory(player);
+            player.SetHandPose(false);
+            player.OnDeathPlayerServer(player.Login + ": " + _DeathReason(source, attacker));
+        }
+
+        /// <summary>
+        /// Причина смерти для сообщения
+        /// </summary>
+        private static string _DeathReason(byte source, EntityLiving? attacker)
+        {
+            if (source == (byte)EnumDamageSource.Fall) return "разбился, упав с высоты";
+            if (source == (byte)EnumDamageSource.Drown) return "утонул";
+            if (attacker is PlayerBase killer) return "убит игроком " + killer.Login;
+            if (attacker is EntityZombieMvk) return "убит зомби";
+            if (attacker is EntityHostileMvk) return "убит разбойником";
+            if (attacker != null) return "убит";
+            return "погиб";
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Возрождение по кнопке экрана «Вы погибли»: полные здоровье, выносливость и воздух, точка спавна,
+        /// сброс блока и натяжения
+        /// </summary>
+        public void Respawn(PlayerServerMvk player)
+        {
+            if (player.GetHealth() > 0) return;
+            _dead = false;
             player.SetHealth(player.GetHealthMax());
             player.SetStamina(PlayerBase.StaminaMax);
             _healthPrev = player.GetHealth();
@@ -110,7 +143,6 @@ namespace Mvk.Game.Entity.Player
             player.SetHandPose(false);
             int y = player.GetWorldServer().GetHeightMap(_SpawnX, _SpawnZ);
             player.SetPositionServer(_SpawnX + .5f, y > 0 ? y + .1f : 100, _SpawnZ + .5f);
-            player.SendMessage(Mvk.Engine.Realms.ChatStyle.Red + "Вы погибли, возрождение");
         }
         private int _healTicks;
         private int _staminaIdle;
@@ -124,17 +156,13 @@ namespace Mvk.Game.Entity.Player
         {
             Config c = _Cfg;
             float health = player.GetHealth();
-            // [ПОВЕДЕНИЕ] Временное авто-возрождение: через секунду после гибели (до того, как DamageLiving
-            // через 3 с пометит игрока удалённым из мира — отсюда было «сломанное» состояние после смерти)
+            // [ПОВЕДЕНИЕ] Мёртвый игрок ждёт возрождения с экрана «Вы погибли»; гибель без урона (вход в мир
+            // мёртвым, здоровье задано напрямую) тоже открывает экран
             if (health <= 0 && !player.CreativeMode && !player.IsSpectator())
             {
-                // [ПОВЕДЕНИЕ] Штраф за смерть (по умолчанию выключен, DropOnDeath): карманы, левая рука и рюкзак
-                // выпадают на месте гибели, одежда остаётся
-                if (_deadTicks == 0 && c.DropOnDeath) _DropInventory(player);
-                if (++_deadTicks >= c.RespawnDelay) _Respawn(player);
+                OnDeath(player, byte.MaxValue, null);
                 return;
             }
-            _deadTicks = 0;
             if (player.CreativeMode || player.IsSpectator() || health <= 0)
             {
                 _healthPrev = health;

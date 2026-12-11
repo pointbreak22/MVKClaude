@@ -9,6 +9,9 @@ powershell -File tools/port/build_errs.ps1   # сводка ошибок сбо�
 python tools/port/deps.py             # какие серверные файлы Vge используют клиентские типы
 ```
 
+Корень репозитория по умолчанию `E:\Projects\Games\MvkClaude`; для другой копии (например, рабочего дерева git)
+задайте переменную `MVK_ROOT` с её путём, а `original/` в этой копии сделайте ссылкой на клон оригинала.
+
 Порядок в `run_all.py`:
 1. `port_engine.py` — копирует файлы `original/src/Vge` (кроме уже перенесённых в Core и клиентских),
    меняет пространства имён `Vge.*` → `Mvk.Engine.*`, `WinGL.Util` → `Mvk.Core.Maths`.

@@ -114,6 +114,7 @@ namespace Mvk.Engine.Network
                 case 0x10: _Handle10EntityEquipment((PacketS10EntityEquipment)packet); break;
                 case 0x13: _Handle13DestroyEntities((PacketS13DestroyEntities)packet); break;
                 case 0x14: _Handle14EntityMotion((PacketS14EntityMotion)packet); break;
+                case 0x19: Game.Player.PacketDeathOrFinish((PacketS19DeathOrFinish)packet); break;
                 case 0x1C: _Handle1CEntityMetadata((PacketS1CEntityMetadata)packet); break;
                 case 0x21: _Handle21ChunkData((PacketS21ChunkData)packet); break;
                 case 0x22: _Handle22MultiBlockChange((PacketS22MultiBlockChange)packet); break;

@@ -1,6 +1,6 @@
 """Карта зависимостей Vge: какие типы клиентских папок используют серверные файлы."""
 import os, re, sys, collections
-src = r"E:\Projects\Games\MvkClaude\original\src\Vge"
+src = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r"\original\src\Vge"
 client_dirs = ["Renderer", "Gui", "Audio", "Realms", os.path.join("Entity", "Render")]
 client_files = {"WindowMain.cs", "Debug.cs", "L.cs", "Warp.cs", "AssetsTexture.cs"}
 

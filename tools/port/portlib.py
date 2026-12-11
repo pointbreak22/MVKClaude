@@ -1,6 +1,6 @@
 """Общие помощники для скриптов швов: правка файлов Engine с проверкой, что замена нашлась."""
 import os, re, sys
-ROOT = r"E:\Projects\Games\MvkClaude"
+ROOT = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r""
 ENG = os.path.join(ROOT, r"src\Mvk.Engine")
 ORIG = os.path.join(ROOT, r"original\src")
 

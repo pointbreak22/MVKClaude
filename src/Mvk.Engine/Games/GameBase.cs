@@ -402,6 +402,8 @@ namespace Mvk.Engine.Games
                 Particles.Update(World, deltaTime);
                 // Обновить рендоровский мир
                 Host.OnTick(deltaTime);
+                // [ПОВЕДЕНИЕ] Экран «Вы погибли»
+                if (Player.IsYouDiedScreen()) Host.OpenYouDied(Player.TextDeathOrFinish);
                 
                 // Filer.EndSection(5);
 

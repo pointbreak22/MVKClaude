@@ -57,6 +57,11 @@ namespace Mvk.Game.Entity.List
         /// </summary>
         public override float StaminaFactor(StaminaAction action) => Vitals.Action(this, action);
 
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Возрождение по кнопке экрана «Вы погибли»
+        /// </summary>
+        public override void Respawn() => Vitals.Respawn(this);
+
         public PlayerServerMvk(string login, string token, SocketSide socket, GameServer server) 
             : base(login, token, socket, server)
         {

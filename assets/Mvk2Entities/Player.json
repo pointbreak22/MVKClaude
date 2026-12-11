@@ -90,6 +90,12 @@
             AnimationSpeed: 2.15,
             TriggeredBy: ["Move", "Sprint"]
         },
+        {
+            # Смерть: лежит, пока открыт экран «Вы погибли»
+            Animation: "Dead",
+            AnimationSpeed: 1.0,
+            TriggeredBy: ["Dead"]
+        },
 
         {
             Code: "AttackRight",

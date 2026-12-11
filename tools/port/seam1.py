@@ -1,5 +1,5 @@
 import os, sys
-dst = r"E:\Projects\Games\MvkClaude\src\Mvk.Engine"
+dst = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r"\src\Mvk.Engine"
 
 def edit(rel, pairs):
     p = os.path.join(dst, rel)

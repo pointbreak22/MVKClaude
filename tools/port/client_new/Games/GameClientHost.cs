@@ -66,6 +66,7 @@ namespace Mvk.Engine.Games
 
         public override void OptionsSave() => Window?.OptionsSave();
         public override void OpenInGameMenu() => Window?.LScreen.InGameMenu();
+        public override void OpenYouDied(string text) => Window?.LScreen.YouDied(text);
         public override void ScreenClose() => Window?.ScreenClose();
         public override void ShowProcess(string text) => Window?.LScreen.Process(text);
 

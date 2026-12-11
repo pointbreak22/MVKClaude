@@ -9,7 +9,7 @@ ThrowCharge (тактов до полного замаха), ThrowEntity (псе
 from portlib import load, save, rep, add_using
 
 rel = r"Network\Packets\Client\PacketC0CHandControl.cs"
-t = load(rel, r"E:\Projects\Games\MvkClaude\tools\port\new")
+t = load(rel, __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r"\tools\port\new")
 assert "ThrowBegin" in t, "PacketC0CHandControl: нет ThrowBegin в new/"
 
 rel = r"Item\ItemBase.cs"

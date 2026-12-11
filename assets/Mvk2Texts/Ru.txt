@@ -24,6 +24,8 @@ GameEmpty:Пустая игра
 GameKicked:Игра удалена
 BackGame:Назад в игру
 ExitGame:Выход из игры
+YouDied:Вы погибли
+Respawn:Возродиться
 Single:Одиночный
 Multiplayer:Многопользовательский
 Options:Опции

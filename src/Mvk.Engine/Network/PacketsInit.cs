@@ -31,6 +31,7 @@ namespace Mvk.Engine.Network
                 case 0x0F: return new PacketS0FSpawnMob();
                 case 0x10: return new PacketS10EntityEquipment();
                 case 0x13: return new PacketS13DestroyEntities();
+                case 0x19: return new PacketS19DeathOrFinish();
                 case 0x14: return new PacketS14EntityMotion();
                 case 0x1C: return new PacketS1CEntityMetadata();
                 case 0x20: return new PacketS20ChunkSend();
@@ -72,6 +73,7 @@ namespace Mvk.Engine.Network
                 case 0x0E: return new PacketC0EClickWindow();
                 case 0x14: return new PacketC14Message();
                 case 0x15: return new PacketC15PlayerSetting();
+                case 0x16: return new PacketC16Respawn();
                 case 0x20: return new PacketC20AcknowledgeChunks();
             }
 

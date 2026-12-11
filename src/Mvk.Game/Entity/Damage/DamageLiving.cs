@@ -49,7 +49,8 @@ namespace Mvk.Game.Entity.Damage
         public override void Update()
         {
             // если нет хп обновлям смертельную картинку
-            if (DeathTime != -1 && _entity.GetHealth() <= 0)
+            // [ПОВЕДЕНИЕ] После смерти из мира убираются только мобы, игрок ждёт возрождения (Vge d35bc91)
+            if (DeathTime != -1 && _entity.GetHealth() <= 0 && _entity is EntityMob)
             {
                 DeathTime++;
                 if (DeathTime >= _tiktOfDeath)
@@ -111,7 +112,8 @@ namespace Mvk.Game.Entity.Damage
                 //World.PlaySound(GetDeathSound(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
                // _entity.OnDeath(source, entityAttack == null ? -1 : entityAttack.IndexEntity);
 
-                //entityPlayerServer.OnDeathPlayerServer(worldServer, source, entityAttacks);
+                // [ПОВЕДЕНИЕ] Гибель игрока: экран «Вы погибли» с причиной
+                if (_entity is PlayerServerMvk player) player.Vitals.OnDeath(player, source, entityAttack);
             }
             else
             {

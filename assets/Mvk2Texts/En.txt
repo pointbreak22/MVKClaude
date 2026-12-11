@@ -24,6 +24,8 @@ GameEmpty:Empty game
 GameKicked:Game removed
 BackGame:Back to game
 ExitGame:Exit game
+YouDied:You died
+Respawn:Respawn
 Single:Singleplayer
 Multiplayer:Multiplayer
 Options:Options

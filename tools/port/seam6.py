@@ -1,6 +1,6 @@
 """Шов 6/7: реестры без окна, атлас и картинки без System.Drawing и без видеокарты."""
 import os, re, sys, shutil
-root = r"E:\Projects\Games\MvkClaude"
+root = __import__("os").environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude") + r""
 dst = os.path.join(root, r"src\Mvk.Engine")
 
 def load(rel):

@@ -57,6 +57,10 @@ namespace Mvk.Game.Client.Gui.Screens
         /// </summary>
         public override void YesNo(ScreenBase parent, string text)
             => window.ScreenCreate(new ScreenYesNoMvk(_windowMvk, parent, text), false);
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Создать скрин «Вы погибли»
+        /// </summary>
+        public override void YouDied(string text) => window.ScreenCreate(new ScreenYouDiedMvk(_windowMvk, text));
 
         
 

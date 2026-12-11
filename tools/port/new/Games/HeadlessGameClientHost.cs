@@ -36,6 +36,7 @@ namespace Mvk.Engine.Games
         public virtual void OptionsSave() { }
 
         public virtual void OpenInGameMenu() { }
+        public virtual void OpenYouDied(string text) { }
         public virtual void ScreenClose() { }
         public virtual void ShowProcess(string text) { }
         /// <summary>Экран загрузки «открыт», пока игра не началась: иначе клиент пропустит пакет старта</summary>

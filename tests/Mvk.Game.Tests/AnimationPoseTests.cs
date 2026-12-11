@@ -41,6 +41,8 @@ namespace Mvk.Game.Tests
                 {
                     // Клипы, добавленные портом (анимации левой руки), в эталоне оригинала нет
                     if (Array.IndexOf(_PortClips, model.Code) >= 0) continue;
+                    // Клип смерти игрока перенесён из нового Vge (d35bc91), в эталоне базового коммита его нет
+                    if (Ce.Entities.EntitiesAlias[id] == "Player" && model.Activity == EnumEntityActivity.Dead) continue;
                     AnimationClip clip = new AnimationClip(resources, model);
                     clip.Reset(1);
                     clips++;

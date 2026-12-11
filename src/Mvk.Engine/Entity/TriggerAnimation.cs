@@ -78,9 +78,10 @@ namespace Mvk.Engine.Entity
         /// </summary>
         public void SetDead(bool value)
         {
-            if (value && !Dead)
+            // [ПОВЕДЕНИЕ] Снимается после возрождения игрока (как в Vge d35bc91)
+            if (Dead != value)
             {
-                Dead = true;
+                Dead = value;
                 Changed = true;
             }
         }
