@@ -98,7 +98,7 @@ namespace Mvk.Game.Entity.Player
         /// </summary>
         private bool _Ignite()
         {
-            if (Other == null || (_ItemOf(this)?.Item != ItemsRegMvk.Torch && _ItemOf(this)?.Item != ItemsRegMvk.Flint)
+            if (Other == null || (_ItemOf(this)?.Item != ItemsRegMvk.Torch && _ItemOf(this)?.Item is not ItemFlint)
                 || _ItemOf(Other)?.Item is not ItemDynamite) return false;
             _game.TrancivePacket(new PacketC0CHandControl(PacketC0CHandControl.EnumAction.Ignite, 0, Other._left));
             _player.Render.SetAnimationCodeAdd(_AnimationCode("ActionAxe"));

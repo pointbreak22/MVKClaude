@@ -212,6 +212,8 @@ namespace Mvk.Game.Entity.List
             UpdatePositionServer();
             _RotationBody();
             Render.UpdateClient(world, deltaTime);
+            // [ПОВЕДЕНИЕ] Частицы горения
+            _UpdateFire(world);
         }
     }
 

@@ -47,6 +47,9 @@
     "Rain/Thunder1",
     "Rain/Thunder2",
     "Shot.wav",
-    "Explode.wav"
+    "Explode.wav",
+    "Fire",
+    "FireFizz",
+    "FireIgnite"
     ]
 }

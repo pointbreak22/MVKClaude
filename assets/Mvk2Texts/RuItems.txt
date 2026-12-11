@@ -27,6 +27,8 @@ Shell:Гильза
 Cobweb:Паутина
 Hook:Крюк с верёвкой
 Flint:Огниво
+Matches:Спички
+Terracotta:Терракота
 Knife:Нож
 Spear:Копьё
 HoodieUser:Худи с крипером

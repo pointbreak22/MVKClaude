@@ -67,6 +67,10 @@ namespace Mvk.Game.World.Block
         /// Материал верёвка
         /// </summary>
         public readonly MaterialBase Rope;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Материал огонь (Vge 3873585)
+        /// </summary>
+        public readonly MaterialBase Fire;
 
         public MaterialsMvk()
         {
@@ -87,6 +91,7 @@ namespace Mvk.Game.World.Block
             Lava = reg.RegState(new MaterialMvk(EnumMaterial.Lava));
             Door = reg.RegState(new MaterialMvk(EnumMaterial.Door));
             Rope = reg.RegState(new MaterialMvk(EnumMaterial.Rope));
+            Fire = reg.RegState(new MaterialMvk(EnumMaterial.Fire));
         }
     }
 }

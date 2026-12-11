@@ -26,6 +26,8 @@ Shell:Shell
 Cobweb:Cobweb
 Hook:Grappling hook
 Flint:Flint and steel
+Matches:Matches
+Terracotta:Terracotta
 Knife:Knife
 Spear:Spear
 HoodieUser:Creeper hoodie

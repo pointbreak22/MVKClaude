@@ -416,6 +416,39 @@ namespace Mvk.Engine.Entity
         public void SetInFire(bool fire) => SetFlag(0, fire);
 
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Частица горения сущности (задаёт игра), -1 нет
+        /// </summary>
+        public static int FireParticleId = -1;
+        /// <summary>
+        /// Счётчик тактов огня для частиц
+        /// </summary>
+        private int _fireParticles;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Частицы горения на клиенте каждые 6 тактов, пока сущность горит (Vge b862bd2)
+        /// </summary>
+        protected void _UpdateFire(WorldClient world)
+        {
+            if (InFire() && ++_fireParticles > 5)
+            {
+                _fireParticles = 0;
+                _SpawnParticlesFire(world);
+            }
+        }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Эффект горения: языки пламени с дымом по объёму сущности
+        /// </summary>
+        protected virtual void _SpawnParticlesFire(WorldClient world)
+        {
+            if (FireParticleId < 0) return;
+            float w = Size.GetWidth() * 2f, h = Size.GetHeight();
+            int count = (int)(w * w * h);
+            if (count < 2) count = 2;
+            world.SpawnParticle((ushort)FireParticleId, count, GetPositionCenterVec(), new Vector3(w, h, w), 1, 0);
+        }
+
+        /// <summary>
         /// Крадется
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

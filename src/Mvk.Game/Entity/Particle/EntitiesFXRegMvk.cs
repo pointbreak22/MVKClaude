@@ -1,4 +1,5 @@
-﻿using Mvk.Engine.Entity.Particle;
+using Mvk.Engine.Entity;
+using Mvk.Engine.Entity.Particle;
 
 namespace Mvk.Game.Entity.Particle
 {
@@ -15,12 +16,21 @@ namespace Mvk.Game.Entity.Particle
         /// Индекс частички капельки
         /// </summary>
         public static ushort DropletId { get; private set; }
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Индекс частички огня (Vge fb2d3b6)
+        /// </summary>
+        public static ushort FlameId { get; private set; }
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Индекс частички языка пламени с дымом (Vge fb2d3b6)
+        /// </summary>
+        public static ushort FlameSmokeId { get; private set; }
 
         public static void Initialization()
         {
             EntitiesFXReg.RegisterEntityFXClass("Droplet", typeof(EntityDropletFX));
             EntitiesFXReg.RegisterEntityFXClass("Smoke", typeof(EntitySmokeFX));
-            
+            EntitiesFXReg.RegisterEntityFXClass("Flame", typeof(EntityFlameFX));
+            EntitiesFXReg.RegisterEntityFXClass("FlameSmoke", typeof(EntityFlameSmokeFX));
         }
 
         /// <summary>
@@ -35,7 +45,11 @@ namespace Mvk.Game.Entity.Particle
                 alias = Ce.EntitiesFX.EntitiesFXAlias[i];
                 if (alias == "Smoke") SmokeId = i;
                 else if (alias == "Droplet") DropletId = i;
+                else if (alias == "Flame") FlameId = i;
+                else if (alias == "FlameSmoke") FlameSmokeId = i;
             }
+            // [ПОВЕДЕНИЕ] Горящая сущность на клиенте окутана языками пламени с дымом
+            EntityLiving.FireParticleId = FlameSmokeId;
         }
     }
 }

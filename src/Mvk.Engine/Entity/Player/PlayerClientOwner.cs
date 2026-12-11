@@ -838,6 +838,9 @@ namespace Mvk.Engine.Entity.Player
 
             // Обновить звуки шагов
             if (!IsSpectator()) _UpdateSoundSteps(world);
+
+            // [ПОВЕДЕНИЕ] Частицы горения
+            _UpdateFire(world);
         }
 
         /// <summary>

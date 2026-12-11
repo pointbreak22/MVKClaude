@@ -1,23 +1,52 @@
 {
-    Texture: { All: "Blocks/Fire" }
+    Texture: { 
+        Side: "@Blocks/Fire3px",
+        Slope: "@Blocks/Fire0pxBA"
+    },
     Elements: [
-        {   From: [ -11, 0, 0 ],
-            To: [ 11, 16, 0 ],
-            Rotate: [ 0, 45, 0 ],
+        {   
+            From: [ -8, 0, -8 ],
+            To: [ 8, 16, 8 ],
+            Shade:true,
             Sharpness: true,
             Faces: [
-                { Side:"North", Texture:"All" },
-                { Side:"South", Texture:"All", Uv:[16, 0, 0, 16] }
+                { Texture:"Side", Side:"North", Pause:2 },
+                { Texture:"Side", Side:"East", Pause:2 },
+                { Texture:"Side", Side:"South", Pause:2 },
+                { Texture:"Side", Side:"West", Pause:2 },
             ]
         },
-        {   From: [ 0, 0, -11 ],
-            To: [ 0, 16, 11 ],
-            Rotate: [ 0, 45, 0 ],
+        {   
+            From: [ -7, -1, -4 ],
+            To: [ 7, 20, -4 ],
+            Rotate: [ 30, 10, 0 ],
+            Shade:true, 
             Sharpness: true,
-            Faces: [
-                { Side:"East", Texture:"All", Uv:[16, 0, 0, 16] },
-                { Side:"West", Texture:"All" }
-            ]
+            Faces: [ { Texture:"Slope", Side:"North", Pause:1 } ]
+        },
+        {   
+            From: [ -7, -1, 4 ],
+            To: [ 7, 20, 4 ],
+            Rotate: [ -30, -10, 0 ],
+            Shade:true,
+            Sharpness: true,
+            Faces: [ { Texture:"Slope", Side:"South", Pause:1 } ]
+        },
+        {   
+            From: [ -4, -1, -7 ],
+            To: [ -4, 20, 7 ],
+            Rotate: [ 0, 10, -30 ],
+            Shade:true,
+            Sharpness: true,
+            Faces: [ { Texture:"Slope", Side:"West", Pause:1 } ]
+        },
+        {   
+            From: [ 4, -1, -7 ],
+            To: [ 4, 20, 7 ],
+            Rotate: [ 0, -10, 30 ],
+            Shade:true,
+            Sharpness: true,
+            Faces: [ { Texture:"Slope", Side:"East", Pause:1 } ]
         }
     ]
 }

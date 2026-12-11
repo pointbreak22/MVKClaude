@@ -137,6 +137,9 @@ namespace Mvk.Game.Entity.Player
         {
             if (source == (byte)EnumDamageSource.Fall) return "разбился, упав с высоты";
             if (source == (byte)EnumDamageSource.Drown) return "утонул";
+            // [ПОВЕДЕНИЕ] Огонь и лава (Vge cd8aa04)
+            if (source == (byte)EnumDamageSource.InFire || source == (byte)EnumDamageSource.OnFire
+                || source == (byte)EnumDamageSource.Lava) return "сгорел";
             if (attacker is PlayerBase killer) return "убит игроком " + killer.Login;
             if (attacker is EntityZombieMvk) return "убит зомби";
             if (attacker is EntityHostileMvk) return "убит разбойником";
@@ -155,6 +158,7 @@ namespace Mvk.Game.Entity.Player
             player.SetHealth(player.GetHealthMax());
             player.SetStamina(PlayerBase.StaminaMax);
             player.SetAir(Mvk.Engine.Entity.DamageBase.AirDefault);
+            player.SetInFire(false);
             _fallGrace = _FallGraceTicks;
             _healthPrev = player.GetHealth();
             _healTicks = 0;

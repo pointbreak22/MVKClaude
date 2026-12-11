@@ -410,7 +410,7 @@ namespace Mvk.Engine.Renderer.World
                     else if (_blockCheck.Translucent)
                     {
                         // Соседний блок прозрачный
-                        if (Gi.Block.IndexBlock != id)
+                        if (Gi.Block.IndexBlock != id || _blockCheck.IgnoreOwn)
                         {
                             // Блоки разного типа, то палюбому надо рисовать сторону
                             _emptySide = false;

@@ -49,6 +49,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public bool Ignites { get; private set; }
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Обжигает сущность, которая в нём (огонь, лава), Vge 3873585
+        /// </summary>
+        public bool FireHazard { get; private set; }
+        /// <summary>
         /// Может ли корень дерева при росте заменить этот блок на корень
         /// </summary>
         public bool RootGrowing { get; private set; }
@@ -127,6 +131,7 @@ namespace Mvk.Engine.World.Block
                 if (json.IsKey(Ctm.Glass)) Glass = json.GetBool();
                 if (json.IsKey(Ctm.TurfDoesNotDry)) TurfDoesNotDry = json.GetBool();
                 if (json.IsKey(Ctm.Ignites)) Ignites = json.GetBool();
+                if (json.IsKey(Ctm.FireHazard)) FireHazard = json.GetBool();
                 if (json.IsKey(Ctm.RootGrowing)) RootGrowing = json.GetBool();
                 if (json.IsKey(Ctm.MoveMob)) MoveMob = json.GetBool();
                 if (json.IsKey(Ctm.SamplesBreak))

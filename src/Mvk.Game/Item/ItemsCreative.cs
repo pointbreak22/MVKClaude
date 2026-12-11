@@ -44,6 +44,7 @@ namespace Mvk.Game.Item
             tabBlocks.Add(new ItemStack(ItemsRegMvk.Sand));
             tabBlocks.Add(new ItemStack(ItemsRegMvk.Glass));
             tabBlocks.Add(new ItemStack(ItemsRegMvk.Brol));
+            tabBlocks.Add(new ItemStack(ItemsRegMvk.Terracotta));
 
             // Раздел предметы для блока
             List<ItemStack> tabItemsForBlock = new List<ItemStack>();
@@ -54,6 +55,7 @@ namespace Mvk.Game.Item
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.Cobweb));
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.Hook));
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.Flint));
+            tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.Matches));
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.Bucket));
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.BucketWater, 1, 0, 7));
             tabItemsForBlock.Add(new ItemStack(ItemsRegMvk.BucketLava, 1, 0, 7));

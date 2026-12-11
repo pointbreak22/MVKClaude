@@ -78,6 +78,14 @@ namespace Mvk.Game.Item
         /// </summary>
         public static ItemBase Flint { get; private set; }
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Спички (Vge 4a7abd5)
+        /// </summary>
+        public static ItemBase Matches { get; private set; }
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Терракота
+        /// </summary>
+        public static ItemBase Terracotta { get; private set; }
+        /// <summary>
         /// Нож
         /// </summary>
         public static ItemAbTool Knife { get; private set; }
@@ -462,6 +470,10 @@ namespace Mvk.Game.Item
             MaskUser = ItemsReg.RegisterItemClothClass("MaskUser");
             GlassesUser = ItemsReg.RegisterItemClothClass("GlassesUser");
             BackpackUser = ItemsReg.RegisterItemClothClass("BackpackUser");
+
+            // [ПОВЕДЕНИЕ] Огонь: спички и терракота (последними, чтобы не сдвигать прежние индексы)
+            ItemsReg.RegisterItemClass("Matches", Matches = new ItemFlint(1), _ItemsForBlock);
+            ItemsReg.RegisterItemClass("Terracotta", Terracotta = new ItemBlock(BlocksRegMvk.Terracotta));
 
             // Объект регистрации и данных креативного инвентаря
             Creative = new ItemsCreative();

@@ -167,6 +167,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public bool Translucent = false;
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Игнорировать собственный тип: стороны между такими блоками рисуются (огонь), Vge fb2d3b6
+        /// </summary>
+        public bool IgnoreOwn = false;
+        /// <summary>
         /// Флаг, если блок должен использовать самое яркое значение соседнего света как свое собственное
         /// Пример: листва, вода, стекло
         /// </summary>
@@ -387,6 +391,12 @@ namespace Mvk.Engine.World.Block
                     if (json.IsKey(Ctb.LiquidImpulse)) LiquidImpulse = json.GetFloat();
                     if (json.IsKey(Ctb.Hardness)) Hardness = json.GetInt();
                     if (json.IsKey(Ctb.Passable)) Passable = json.GetBool();
+                    if (json.IsKey(Ctb.IgnoreOwn)) IgnoreOwn = json.GetBool();
+                    if (json.IsKey(Ctb.Resistance)) Resistance = json.GetFloat();
+                    if (json.IsKey(Ctb.Slipperiness)) Slipperiness = json.GetFloat();
+                    if (json.IsKey(Ctb.Combustibility)) Combustibility = json.GetBool();
+                    if (json.IsKey(Ctb.IgniteOddsSunbathing)) IgniteOddsSunbathing = (byte)json.GetInt();
+                    if (json.IsKey(Ctb.BurnOdds)) BurnOdds = (byte)json.GetInt();
                     if (json.IsKey(Ctb.IsReplaceable)) IsReplaceable = json.GetBool();
                     if (json.IsKey(Ctb.ParticleCount)) ParticleCount = (byte)json.GetInt();
                     if (json.IsKey(Ctb.Color))

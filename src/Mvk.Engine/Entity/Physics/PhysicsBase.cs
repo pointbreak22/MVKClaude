@@ -573,6 +573,33 @@ namespace Mvk.Engine.Entity.Physics
 
 
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Проверка перемещения со столкновением для частиц: только блоки, сущности не мешают (Vge b02b031)
+        /// </summary>
+        /// <param name="collidable">false - учитываем все блоки, без атрибуты NoCollision</param>
+        protected void _CheckMoveCollidingPointNotEntity(bool collidable)
+        {
+            if (!Entity.NoClip)
+            {
+                Vector3 dir = new Vector3(MotionX, MotionY, MotionZ);
+                Collision.RayCastBlock(Entity.PosX, Entity.PosY, Entity.PosZ,
+                    dir.Normalize(), Glm.Distance(dir), collidable);
+
+                if (Collision.MovingObject.IsCollision())
+                {
+                    Entity.OnImpact(Collision.World, Collision.MovingObject);
+                    if (Collision.MovingObject.IsBlock()
+                        && Collision.MovingObject.BlockPosition.Y == (int)Entity.PosY)
+                    {
+                        if (CaughtInBlock < CountTickCaughtMax)
+                        {
+                            CaughtInBlock++;
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Проверка перемещения со столкновением для быстрых сущностей точек, балистики
         /// </summary>
         /// <param name="collidable">false - учитываем все блоки, без атрибуты NoCollision</param>

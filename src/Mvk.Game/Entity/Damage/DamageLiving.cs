@@ -75,6 +75,143 @@ namespace Mvk.Game.Entity.Damage
             }
         }
 
+        /// <summary>
+        /// Пауза между уронами в огне, тактов
+        /// </summary>
+        private const int _InvulnerableFire = 5;
+        /// <summary>
+        /// Сколько первых касаний огня без урона
+        /// </summary>
+        private const int _InvulnerableBeginDefault = 2;
+        /// <summary>
+        /// Сколько ещё касаний огня без урона
+        /// </summary>
+        private int _invulnerableBegin;
+        /// <summary>
+        /// Пауза до следующего урона в огне
+        /// </summary>
+        private int _invulnerable;
+        /// <summary>
+        /// Сколько тактов ещё горит сущность
+        /// </summary>
+        private int _fireTakt;
+        /// <summary>
+        /// Индекс звука шипения при тушении, -1 ещё не найден
+        /// </summary>
+        private static int _sampleFizz = -1;
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Огонь (Vge 3873585, b49b2ce): урон в клетках с FireHazard, горение, тушение в жидкости
+        /// </summary>
+        private void _UpdateFire()
+        {
+            WorldServer world = _worldServer;
+            if (world == null) return;
+            if (_entity.GetHealth() <= 0)
+            {
+                if (_fireTakt > 0 || _entity.InFire())
+                {
+                    _fireTakt = 0;
+                    _entity.SetInFire(false);
+                }
+                return;
+            }
+            if (_invulnerable > 0) _invulnerable--;
+
+            // Горение: раз в секунду урон, флаг «горит» для клиента
+            if (_fireTakt > 0)
+            {
+                _fireTakt--;
+                if (_fireTakt % 20 == 0)
+                {
+                    _entity.SetInFire(_fireTakt > 0);
+                    OnAttack((byte)EnumDamageSource.OnFire, -1, .5f);
+                }
+            }
+
+            // Клетки, которые занимает сущность: огонь и жидкость
+            float w = _entity.Size.GetWidth(), h = _entity.Size.GetHeight();
+            int x0 = Mth.Floor(_entity.PosX - w), x1 = Mth.Floor(_entity.PosX + w - .001f);
+            int y0 = Mth.Floor(_entity.PosY), y1 = Mth.Floor(_entity.PosY + h - .001f);
+            int z0 = Mth.Floor(_entity.PosZ - w), z1 = Mth.Floor(_entity.PosZ + w - .001f);
+            bool found = false, liquid = false;
+            int fx = 0, fy = 0, fz = 0;
+            Mvk.Engine.World.Block.BlockPos pos;
+            Mvk.Engine.World.Block.BlockState state;
+            Mvk.Engine.World.Block.BlockBase block;
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    for (int z = z0; z <= z1; z++)
+                    {
+                        pos = new Mvk.Engine.World.Block.BlockPos(x, y, z);
+                        state = world.GetBlockState(pos);
+                        block = state.GetBlock();
+                        if (block.Material.FireHazard)
+                        {
+                            if (!found || y < fy)
+                            {
+                                fx = x; fy = y; fz = z;
+                                found = true;
+                            }
+                        }
+                        else if (block.IsLiquid(state)) liquid = true;
+                    }
+                }
+            }
+
+            if (!found)
+            {
+                // Вне огня снова две «бесплатные» секунды касания
+                _invulnerableBegin = _InvulnerableBeginDefault;
+                if (liquid && _entity.InFire())
+                {
+                    // В воде гаснет
+                    _entity.SetInFire(false);
+                    _fireTakt = 0;
+                    if (_sampleFizz < 0) _sampleFizz = Mvk.Engine.Audio.AudioIndexs.GetKey("FireFizz");
+                    world.PlaySoundDistance(_sampleFizz, _entity.GetPositionCenterVec(), 1f, 1f);
+                }
+                return;
+            }
+
+            if (_IsImmuneToAll() || _IsImmuneToFire() || _invulnerable > 0) return;
+            _invulnerable = _InvulnerableFire;
+
+            if (_invulnerableBegin > 0) _invulnerableBegin--;
+            else
+            {
+                float hitY = Math.Max(fy, _entity.PosY) - _entity.PosY;
+                if (OnAttack((byte)EnumDamageSource.InFire, hitY, .5f)) _SetFire(160);
+            }
+
+            // Отталкивает от огня
+            float dx = _entity.PosX - (fx + .5f);
+            float dz = _entity.PosZ - (fz + .5f);
+            float len = MathF.Sqrt(dx * dx + dz * dz);
+            if (len > .01f) _entity.SetPhysicsImpulse(dx / len * .2f, 0, dz / len * .2f);
+            else
+            {
+                // Точно в центре блока — назад от взгляда
+                Vector3 ray = Glm.Ray(_entity.RotationYaw, 0);
+                _entity.SetPhysicsImpulse(ray.X * -.2f, 0, ray.Z * -.2f);
+            }
+        }
+
+        /// <summary>
+        /// Задать сколько тактов будет гореть сущность, сохраняя фазу ежесекундного урона
+        /// </summary>
+        private void _SetFire(int takt)
+        {
+            if (_fireTakt < takt)
+            {
+                int phase = _fireTakt % 20;
+                int f = takt - takt % 20 + phase;
+                _fireTakt = f < takt ? f + 20 : f;
+            }
+        }
+
         public DamageLiving(EntityLiving entity)
         {
             _entity = entity;
@@ -88,6 +225,8 @@ namespace Mvk.Game.Entity.Damage
         {
             // [ПОВЕДЕНИЕ] Запас воздуха и утопление
             _UpdateAir();
+            // [ПОВЕДЕНИЕ] Огонь и горение
+            _UpdateFire();
             // если нет хп обновлям смертельную картинку
             // [ПОВЕДЕНИЕ] После смерти из мира убираются только мобы, игрок ждёт возрождения (Vge d35bc91)
             if (DeathTime != -1 && _entity.GetHealth() <= 0 && _entity is EntityMob)

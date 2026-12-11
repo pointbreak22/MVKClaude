@@ -1,5 +1,8 @@
 {
     NeedsRandomTick: true,
     IsDestorySecond: true,
-    Hardness: 16
+    Hardness: 16,
+    Combustibility: true,
+    BurnOdds: 99,
+    IgniteOddsSunbathing: 99
 }

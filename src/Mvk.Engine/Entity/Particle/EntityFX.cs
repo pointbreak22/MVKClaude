@@ -63,6 +63,10 @@ namespace Mvk.Engine.Entity.Particle
         /// Объект генератора случайх чисел
         /// </summary>
         protected Rand _rand = null!;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Может проходить сквозь стены (после третьего такта), Vge fb2d3b6
+        /// </summary>
+        protected bool _noClip = false;
 
         public EntityFX(EnumParticleDraw typeDraw)
         {
@@ -80,7 +84,7 @@ namespace Mvk.Engine.Entity.Particle
             IndexEntity = index;
             _rand = world.Rnd;
             Size = new SizeEntityPoint(this, 1);
-            Physics = new PhysicsBallistics(world.Collision, this, true);
+            Physics = new PhysicsFX(world.Collision, this);
             NoClip = true;
             Physics.SetGravity(_gravity);
             Render = renderFactory.Create(EntityRenderKind.Particle, this, null!);
@@ -171,7 +175,7 @@ namespace Mvk.Engine.Entity.Particle
 
                 if (_age == 3)
                 {
-                    NoClip = false;
+                    NoClip = _noClip;
                 }
                 if (IsPositionChange())
                 {

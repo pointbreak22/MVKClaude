@@ -25,7 +25,7 @@ namespace Mvk.Game.Item.List
 
         public override bool OnIgnite(ItemStack stack, PlayerServer player, ItemStack lighter, bool left)
         {
-            if ((lighter.Item != ItemsRegMvk.Torch && lighter.Item != ItemsRegMvk.Flint) || player.FuseEnd != 0) return false;
+            if ((lighter.Item != ItemsRegMvk.Torch && lighter.Item is not ItemFlint) || player.FuseEnd != 0) return false;
             WorldServer world = player.GetWorldServer();
             player.FuseEnd = world.Server.TickCounterGlobal + FuseTicks;
             player.FuseLeft = left;

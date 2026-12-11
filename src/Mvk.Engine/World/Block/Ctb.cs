@@ -29,6 +29,30 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public const string Translucent = "Translucent";
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Игнорировать собственный тип, стороны между такими блоками рисуются (огонь). (bool)
+        /// </summary>
+        public const string IgnoreOwn = "IgnoreOwn";
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Устойчивость блоков к взрывам. (float)
+        /// </summary>
+        public const string Resistance = "Resistance";
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Скользкость: 0.6 обычная, 0.8 слизь, 0.98 лёд. (float)
+        /// </summary>
+        public const string Slipperiness = "Slipperiness";
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Горючесть материала: огонь держится рядом. (bool)
+        /// </summary>
+        public const string Combustibility = "Combustibility";
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Шансы загорания соседнего воздуха 0-100 %, 100 сразу. (byte)
+        /// </summary>
+        public const string IgniteOddsSunbathing = "IgniteOddsSunbathing";
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Шансы сгореть 0-100 %, 100 сразу. (byte)
+        /// </summary>
+        public const string BurnOdds = "BurnOdds";
+        /// <summary>
         /// [ПОВЕДЕНИЕ] Мягкость: 1 — жёсткий (по умолчанию), 0 — урона от падения нет (float)
         /// </summary>
         public const string Softness = "Softness";

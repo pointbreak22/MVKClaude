@@ -268,6 +268,10 @@ namespace Mvk.Game.World.Block
         /// Огонь
         /// </summary>
         public static BlockFireMvk Fire { get; private set; }
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Терракота: глина, обожжённая огнём (Vge 194427a)
+        /// </summary>
+        public static BlockBase Terracotta { get; private set; }
 
         #endregion
 
@@ -374,7 +378,8 @@ namespace Mvk.Game.World.Block
             BlocksReg.Table.Add("TorchLight", torchLight);
             Mvk.Engine.World.HandLight.Block = torchLight;
             Cobweb = BlocksReg.RegisterBlockClass("Cobweb", materials.Rope);
-            BlocksReg.RegisterBlockClass("Fire", Fire = new BlockFireMvk(materials.Plant));
+            BlocksReg.RegisterBlockClass("Fire", Fire = new BlockFireMvk(materials.Fire));
+            Terracotta = BlocksReg.RegisterBlockClass("Terracotta", materials.Solid);
             
 
             // Регистрация текстуры разрушения блока

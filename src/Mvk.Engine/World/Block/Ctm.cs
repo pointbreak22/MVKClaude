@@ -31,6 +31,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public const string Ignites = "Ignites";
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Обжигает сущность, которая в нём (огонь, лава). (bool)
+        /// </summary>
+        public const string FireHazard = "FireHazard";
+        /// <summary>
         /// Отмечает, может ли корень дерева при росте заменить этот блок на корень. (bool)
         /// </summary>
         public const string RootGrowing = "RootGrowing";
