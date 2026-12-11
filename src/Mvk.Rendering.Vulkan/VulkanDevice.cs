@@ -85,6 +85,10 @@ namespace Mvk.Rendering.Vulkan
         internal RenderPass MainPass;
         /// <summary>Проход цели рендера: только глубина (карта теней)</summary>
         internal RenderPass DepthPass;
+        /// <summary>Проход цели рендера с цветом и глубиной (сцена для постобработки), форматы как у окна</summary>
+        internal RenderPass ScenePass;
+        /// <summary>Формат цвета окна (и цели рендера сцены)</summary>
+        internal Format SwapFormat => _swapFormat;
 
         // Кольцевой буфер uniform: блок шейдера копируется перед каждым вызовом отрисовки
         private const ulong _RingSize = 16 * 1024 * 1024;
@@ -272,7 +276,9 @@ namespace Mvk.Rendering.Vulkan
             return new VkPipelineObject(this, description);
         }
 
-        public IRenderTarget CreateRenderTarget(ITexture depth) => new VkRenderTarget(this, (VkTexture)depth);
+        public IRenderTarget CreateRenderTarget(ITexture depth) => new VkRenderTarget(this, null, (VkTexture)depth);
+        public IRenderTarget CreateRenderTarget(ITexture color, ITexture depth)
+            => new VkRenderTarget(this, (VkTexture)color, (VkTexture)depth);
 
         /// <summary>Номер типа памяти с нужными свойствами</summary>
         internal uint FindMemory(uint typeBits, MemoryPropertyFlags flags)
@@ -718,6 +724,24 @@ namespace Mvk.Rendering.Vulkan
                 PDependencies = deps
             };
             _Check(Vk.CreateRenderPass(Device, in shadowInfo, null, out DepthPass), "vkCreateRenderPass");
+
+            // Сцена для постобработки: цвет и глубина, до и после прохода читаются шейдером
+            var sceneColor = color;
+            sceneColor.InitialLayout = ImageLayout.ShaderReadOnlyOptimal;
+            sceneColor.FinalLayout = ImageLayout.ShaderReadOnlyOptimal;
+            var sceneDepth = shadow;
+            var sceneAttachments = stackalloc AttachmentDescription[] { sceneColor, sceneDepth };
+            var sceneInfo = new RenderPassCreateInfo
+            {
+                SType = StructureType.RenderPassCreateInfo,
+                AttachmentCount = 2,
+                PAttachments = sceneAttachments,
+                SubpassCount = 1,
+                PSubpasses = &subpass,
+                DependencyCount = 2,
+                PDependencies = deps
+            };
+            _Check(Vk.CreateRenderPass(Device, in sceneInfo, null, out ScenePass), "vkCreateRenderPass");
         }
 
         /// <summary>
@@ -928,7 +952,7 @@ namespace Mvk.Rendering.Vulkan
                 info = new RenderPassBeginInfo
                 {
                     SType = StructureType.RenderPassBeginInfo,
-                    RenderPass = DepthPass,
+                    RenderPass = _target.Color != null ? ScenePass : DepthPass,
                     Framebuffer = _target.Framebuffer,
                     RenderArea = new Rect2D(new Offset2D(0, 0), new Extent2D(_target.Width, _target.Height))
                 };
@@ -950,7 +974,7 @@ namespace Mvk.Rendering.Vulkan
             _BeginPass();
             var attachments = stackalloc ClearAttachment[2];
             uint n = 0;
-            if (clearColor && _target == null)
+            if (clearColor && (_target == null || _target.Color != null))
             {
                 var value = new ClearValue();
                 value.Color.Float32_0 = color[0];
@@ -977,8 +1001,8 @@ namespace Mvk.Rendering.Vulkan
             if (_pipeline == null) throw new InvalidOperationException("Рисование без конвейера");
             _BeginPass();
             VkPipelineObject p = _pipeline;
-            bool shadowPass = _target != null;
-            Pipeline vk = p.Get(shadowPass);
+            bool targetPass = _target != null;
+            Pipeline vk = p.Get(_target == null ? VkPassKind.Main : _target.Color == null ? VkPassKind.Shadow : VkPassKind.Scene);
             if (vk.Handle != _boundPipeline.Handle)
             {
                 Vk.CmdBindPipeline(_cmd, PipelineBindPoint.Graphics, vk);
@@ -987,9 +1011,9 @@ namespace Mvk.Rendering.Vulkan
 
             // Видовое окно GL (начало внизу слева): окно рисуется с переворотом, цель рендера без
             Viewport viewport;
-            uint fbHeight = shadowPass ? _target!.Height : _extent.Height;
-            uint fbWidth = shadowPass ? _target!.Width : _extent.Width;
-            if (shadowPass)
+            uint fbHeight = targetPass ? _target!.Height : _extent.Height;
+            uint fbWidth = targetPass ? _target!.Width : _extent.Width;
+            if (targetPass)
             {
                 viewport = new Viewport(_vx, _vy, _vw, _vh, 0, 1);
             }
@@ -1141,6 +1165,7 @@ namespace Mvk.Rendering.Vulkan
             _DestroySwapchain();
             Vk.DestroyRenderPass(Device, MainPass, null);
             Vk.DestroyRenderPass(Device, DepthPass, null);
+            Vk.DestroyRenderPass(Device, ScenePass, null);
             Vk.DestroyCommandPool(Device, _commandPool, null);
             Vk.DestroyDevice(Device, null);
             _khrSurface.DestroySurface(_instance, _surface, null);

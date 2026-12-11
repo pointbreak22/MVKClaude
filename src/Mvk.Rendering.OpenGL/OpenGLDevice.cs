@@ -56,7 +56,9 @@ namespace Mvk.Rendering.OpenGL
 
         public ITexture CreateTexture(in TextureDescription description) => new GLTexture(this, description);
 
-        public IRenderTarget CreateRenderTarget(ITexture depth) => new GLRenderTarget(this, (GLTexture)depth);
+        public IRenderTarget CreateRenderTarget(ITexture depth) => new GLRenderTarget(this, null, (GLTexture)depth);
+        public IRenderTarget CreateRenderTarget(ITexture color, ITexture depth)
+            => new GLRenderTarget(this, (GLTexture)color, (GLTexture)depth);
 
         public IShader CreateShader(ShaderDescription description) => new GLShader(this, description);
 

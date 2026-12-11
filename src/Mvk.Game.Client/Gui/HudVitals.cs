@@ -50,12 +50,15 @@ namespace Mvk.Game.Client.Gui
         }
 
         /// <summary>
-        /// Собрать пелену вспышки урона; false — рисовать нечего
+        /// Собрать пелену вспышки урона; false — рисовать нечего.
+        /// [ПОВЕДЕНИЕ] С постобработкой вспышка — красная виньетка (Vge 1e9e6fd): сила уходит в ViewState.DamageFlash,
+        /// пелена HUD не рисуется (кадр мира уже записан, виньетка запаздывает на кадр)
         /// </summary>
         public bool BuildFlash(float deltaTime)
         {
             PlayerClientOwner player = _game.Player;
             float health = player.GetHealth();
+            _game.View.DamageFlash = 0;
             if (player.CreativeMode || player.IsSpectator())
             {
                 _healthSeen = health;
@@ -66,6 +69,14 @@ namespace Mvk.Game.Client.Gui
             _healthSeen = health;
             _time += deltaTime;
             _flash = Math.Max(0, _flash - deltaTime / 1000f);
+            if (_game.View.PostProcessActive)
+            {
+                // Как DamageFlash автора: пульс затухающей вспышки, при здоровье меньше 2 — постоянный пульс
+                float v = _flash * MathF.Abs(MathF.Cos(_time * .005f));
+                if (health > 0 && health < 2) v = Math.Max(v, MathF.Abs(MathF.Cos(_time * .004f)));
+                _game.View.DamageFlash = v;
+                return false;
+            }
             float alpha = _flash * .45f * MathF.Abs(MathF.Cos(_time * .005f));
             if (health > 0 && health < 2) alpha = Math.Max(alpha, .25f * MathF.Abs(MathF.Cos(_time * .004f)));
             if (alpha <= .005f) return false;

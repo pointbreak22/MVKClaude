@@ -129,7 +129,9 @@ namespace Mvk.Rendering
         /// <summary>Цвет, 8 бит на канал</summary>
         Rgba8 = 0,
         /// <summary>Глубина float (карта теней)</summary>
-        Depth32F = 1
+        Depth32F = 1,
+        /// <summary>Цвет кадра для цели рендера, 8 бит на канал (формат как у окна, чтобы подходили те же конвейеры)</summary>
+        RenderColor = 2
     }
 
     /// <summary>

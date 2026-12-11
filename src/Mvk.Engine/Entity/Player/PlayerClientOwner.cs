@@ -450,6 +450,11 @@ namespace Mvk.Engine.Entity.Player
         /// </summary>
         public static float DebugOrbitDistance = 8;
 
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Глаза камеры в жидкости (для постобработки под водой, Vge 07e8e30)
+        /// </summary>
+        public bool InEyeWater { get; private set; }
+
         private void _UpdateMatrixCamera()
         {
             Vector3 front = Glm.Ray(RotationFrameYaw, RotationFramePitch);
@@ -511,6 +516,13 @@ namespace Mvk.Engine.Entity.Player
                 matrix = Glm.PerspectiveFov(Fov.ValueFrame, _game.View.Width, _game.View.Height, 0.01f, -.2f);
                 matrix.Multiply(Glm.LookAt(pos, pos + front, new Vector3(0, 1, 0)));
                 matrix.ConvArray(_game.View.MatrixViewEye);
+            }
+
+            if (_game.World != null)
+            {
+                BlockPos blockPos = new BlockPos(PosX + pos.X, PosY + pos.Y, PosZ + pos.Z);
+                BlockState blockState = _game.World.GetBlockState(blockPos);
+                InEyeWater = blockState.GetBlock().IsLiquidEye(blockState, PosY + pos.Y, blockPos, _game.World);
             }
 
             // Матрица солнца, для тени

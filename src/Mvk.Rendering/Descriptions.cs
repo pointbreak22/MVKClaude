@@ -58,6 +58,10 @@ namespace Mvk.Rendering
         public static TextureDescription Depth(int width, int height, SamplerState sampler)
             => new(width, height, 1, 1, sampler, false, TextureFormat.Depth32F);
 
+        /// <summary>Цвет цели рендера (сцена для постобработки), без мипмапов</summary>
+        public static TextureDescription RenderColor(int width, int height, SamplerState sampler)
+            => new(width, height, 1, 1, sampler, false, TextureFormat.RenderColor);
+
         /// <summary>2D-текстура без мипмапов</summary>
         public static TextureDescription Texture2D(int width, int height, SamplerState sampler)
             => new(width, height, 1, 1, sampler);

@@ -44,12 +44,15 @@ namespace Mvk.Rendering
     }
 
     /// <summary>
-    /// Цель рендера вне окна: кадровый буфер с текстурой глубины (карта теней), без цвета
+    /// Цель рендера вне окна: кадровый буфер с текстурой глубины (карта теней) и, если задан, цветом
+    /// (сцена для постобработки). Ориентация как у GL: строка 0 текстуры — низ кадра.
     /// </summary>
     public interface IRenderTarget : IDisposable
     {
         /// <summary>Текстура глубины</summary>
         ITexture Depth { get; }
+        /// <summary>Текстура цвета (формат <see cref="TextureFormat.RenderColor"/>), null у цели только с глубиной</summary>
+        ITexture? Color { get; }
     }
 
     /// <summary>

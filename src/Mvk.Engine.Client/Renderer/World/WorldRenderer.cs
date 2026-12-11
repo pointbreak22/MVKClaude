@@ -96,6 +96,11 @@ namespace Mvk.Engine.Renderer.World
         /// <summary>Время мс на рендер чанков</summary>
         private int _batchChunksTime;
 
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Постобработка кадра мира (Vge 07e8e30)
+        /// </summary>
+        public readonly PostProcess Post;
+
         public WorldRenderer(GameBase game, RenderMain render, string shaderBlocksLow, string shaderEntityLow)
         {
             _game = game;
@@ -110,6 +115,7 @@ namespace Mvk.Engine.Renderer.World
             LightMap = new TextureLightMap(context.Device);
             ShsBlocks = new ShadersBlocks(context, shaderBlocksLow, "BlocksHigh", "BlocksDepthMap");
             Shadow = new ShadowMapping(context.Device, context.View);
+            Post = new PostProcess(context.Device);
             Atlas = new BlockAtlasTextures(context.Device);
             Entities = new EntitiesRenderer(game, this, _arrayChunkRender, shaderEntityLow);
             Particles = new ParticlesRenderer(game, this);
@@ -357,6 +363,11 @@ namespace Mvk.Engine.Renderer.World
                 Shadow.RenderSceneEnd(commands, _game.View.Width, _game.View.Height);
             }
 
+            // [ПОВЕДЕНИЕ] Вместо окна — в цель рендера постобработки
+            bool post = Options.PostProcess
+                && Post.BeginScene(commands, _game.View.Width, _game.View.Height, ColorFog.X, ColorFog.Y, ColorFog.Z);
+            _game.View.PostProcessActive = post;
+
             // Небо
             _skyRender!.DrawSky(commands, timeIndex);
             // Рисуем воксели сплошных и уникальных блоков
@@ -375,6 +386,13 @@ namespace Mvk.Engine.Renderer.World
             _skyRender.DrawCloudsRain(commands, timeIndex);
             // Рисуем воксели альфа
             _DrawVoxelAlpha(commands);
+
+            // [ПОВЕДЕНИЕ] Вывод кадра в окно с эффектами: под водой, вспышка урона
+            if (post)
+            {
+                Post.EndScene(commands, _game.World!.GetTickCounter() + timeIndex,
+                    _game.Player.InEyeWater, _game.View.DamageFlash);
+            }
         }
 
         /// <summary>
@@ -521,6 +539,7 @@ namespace Mvk.Engine.Renderer.World
             Particles.Dispose();
             _cursorRender.Dispose();
             Shadow.Dispose();
+            Post.Dispose();
             Atlas.Dispose();
         }
 

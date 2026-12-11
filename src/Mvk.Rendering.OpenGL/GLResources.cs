@@ -193,28 +193,45 @@ namespace Mvk.Rendering.OpenGL
     /// sampler-униформы к слотам по ShaderDescription.Samplers (как ShaderProgram оригинала).
     /// </summary>
     /// <summary>
-    /// Кадровый буфер только с глубиной (glDrawBuffer и glReadBuffer NONE, как ShadowMapping оригинала)
+    /// Кадровый буфер с глубиной (без цвета glDrawBuffer и glReadBuffer NONE, как ShadowMapping оригинала)
+    /// и, если задан, цветом (сцена для постобработки)
     /// </summary>
     internal sealed class GLRenderTarget : IRenderTarget
     {
         private readonly GL _gl;
         public uint Handle { get; private set; }
         public ITexture Depth { get; }
+        public ITexture? Color { get; }
 
-        public GLRenderTarget(OpenGLDevice device, GLTexture depth)
+        public GLRenderTarget(OpenGLDevice device, GLTexture? color, GLTexture depth)
         {
             _gl = device.Gl;
             Depth = depth;
+            Color = color;
             Handle = _gl.GenFramebuffer();
             _gl.BindFramebuffer(FramebufferTarget.Framebuffer, Handle);
             _gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthAttachment,
                 TextureTarget.Texture2D, depth.Handle, 0);
-            _gl.DrawBuffer(DrawBufferMode.None);
-            _gl.ReadBuffer(ReadBufferMode.None);
+            if (color != null)
+            {
+                _gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0,
+                    TextureTarget.Texture2D, color.Handle, 0);
+                _gl.DrawBuffer(DrawBufferMode.ColorAttachment0);
+                _gl.ReadBuffer(ReadBufferMode.ColorAttachment0);
+            }
+            else
+            {
+                _gl.DrawBuffer(DrawBufferMode.None);
+                _gl.ReadBuffer(ReadBufferMode.None);
+            }
             GLEnum status = _gl.CheckFramebufferStatus(FramebufferTarget.Framebuffer);
             _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
             if (status != GLEnum.FramebufferComplete)
-                throw new InvalidOperationException("Ошибка кадрового буфера для теней: " + status);
+            {
+                _gl.DeleteFramebuffer(Handle);
+                Handle = 0;
+                throw new InvalidOperationException("Ошибка кадрового буфера цели рендера: " + status);
+            }
         }
 
         public void Dispose()

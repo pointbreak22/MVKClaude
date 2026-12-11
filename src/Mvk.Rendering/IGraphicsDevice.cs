@@ -30,6 +30,8 @@ namespace Mvk.Rendering
 
         /// <summary>Цель рендера только с глубиной (текстура формата Depth32F)</summary>
         IRenderTarget CreateRenderTarget(ITexture depth);
+        /// <summary>Цель рендера с цветом (<see cref="TextureFormat.RenderColor"/>) и глубиной (Depth32F)</summary>
+        IRenderTarget CreateRenderTarget(ITexture color, ITexture depth);
 
         /// <summary>Выполнить записанные команды</summary>
         void Submit(CommandList commands);

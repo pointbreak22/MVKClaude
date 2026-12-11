@@ -88,6 +88,14 @@ namespace Mvk.Engine
         /// Яркость теней блоков
         /// </summary>
         public float BlockBrightness = 0.3f;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Сила вспышки урона 0..1 для красной виньетки постобработки (задаёт HUD игры)
+        /// </summary>
+        public float DamageFlash;
+        /// <summary>
+        /// Кадр мира выводится через постобработку (опция включена и цель рендера создана)
+        /// </summary>
+        public bool PostProcessActive;
 
         /// <summary>
         /// Обновить размер инерфейса

@@ -98,6 +98,10 @@ namespace Mvk.Engine.Util
         /// </summary>
         public static bool Shadow = true;
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Графика, постобработка: эффекты под водой и при уроне (Vge 07e8e30)
+        /// </summary>
+        public static bool PostProcess = true;
+        /// <summary>
         /// Предпросмотр размещения блока
         /// </summary>
         public static bool BlockPlacementPreview = true;

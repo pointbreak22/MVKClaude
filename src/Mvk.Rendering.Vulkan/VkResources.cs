@@ -171,10 +171,13 @@ namespace Mvk.Rendering.Vulkan
             Description = d;
             IsArray = d.IsArray || d.Layers > 1;
             bool depth = d.Format == TextureFormat.Depth32F;
-            _format = depth ? Format.D32Sfloat : Format.R8G8B8A8Unorm;
+            bool renderColor = d.Format == TextureFormat.RenderColor;
+            // Цвет цели рендера в формате окна: конвейеры окна подходят к проходу сцены
+            _format = depth ? Format.D32Sfloat : renderColor ? device.SwapFormat : Format.R8G8B8A8Unorm;
             _aspect = depth ? ImageAspectFlags.DepthBit : ImageAspectFlags.ColorBit;
             ImageUsageFlags usage = ImageUsageFlags.SampledBit | ImageUsageFlags.TransferDstBit | ImageUsageFlags.TransferSrcBit;
             if (depth) usage = ImageUsageFlags.SampledBit | ImageUsageFlags.DepthStencilAttachmentBit;
+            else if (renderColor) usage = ImageUsageFlags.SampledBit | ImageUsageFlags.ColorAttachmentBit | ImageUsageFlags.TransferSrcBit;
             device.CreateImage((uint)d.Width, (uint)d.Height, (uint)d.MipLevels, (uint)d.Layers, _format, usage, IsArray,
                 out VkImage image, out _memory);
             Image = image;
@@ -306,29 +309,35 @@ namespace Mvk.Rendering.Vulkan
     }
 
     /// <summary>
-    /// Цель рендера с одной глубиной (карта теней)
+    /// Цель рендера: только глубина (карта теней, проход DepthPass) или цвет и глубина (сцена для постобработки,
+    /// проход ScenePass). До и после прохода текстуры в раскладке для чтения шейдером.
     /// </summary>
     internal sealed unsafe class VkRenderTarget : IRenderTarget
     {
         private readonly VulkanDevice _device;
         public ITexture Depth { get; }
+        public ITexture? Color { get; }
         public Framebuffer Framebuffer { get; }
         public uint Width { get; }
         public uint Height { get; }
 
-        public VkRenderTarget(VulkanDevice device, VkTexture depth)
+        public VkRenderTarget(VulkanDevice device, VkTexture? color, VkTexture depth)
         {
             _device = device;
             Depth = depth;
+            Color = color;
             Width = (uint)depth.Description.Width;
             Height = (uint)depth.Description.Height;
-            ImageView view = depth.View;
+            var views = stackalloc ImageView[2];
+            uint count = 0;
+            if (color != null) views[count++] = color.View;
+            views[count++] = depth.View;
             var info = new FramebufferCreateInfo
             {
                 SType = StructureType.FramebufferCreateInfo,
-                RenderPass = device.DepthPass,
-                AttachmentCount = 1,
-                PAttachments = &view,
+                RenderPass = color != null ? device.ScenePass : device.DepthPass,
+                AttachmentCount = count,
+                PAttachments = views,
                 Width = Width,
                 Height = Height,
                 Layers = 1
@@ -513,6 +522,7 @@ namespace Mvk.Rendering.Vulkan
         private readonly VulkanDevice _device;
         private Pipeline _main;
         private Pipeline _shadow;
+        private Pipeline _scene;
 
         public PipelineDescription Description { get; }
         public VkShader Shader { get; }
@@ -525,19 +535,27 @@ namespace Mvk.Rendering.Vulkan
         }
 
         /// <summary>Объект Vulkan для прохода (создаётся при первом использовании)</summary>
-        public Pipeline Get(bool shadowPass)
+        public Pipeline Get(VkPassKind pass)
         {
-            if (shadowPass)
+            if (pass == VkPassKind.Shadow)
             {
-                if (_shadow.Handle == 0) _shadow = _Create(true);
+                if (_shadow.Handle == 0) _shadow = _Create(pass);
                 return _shadow;
             }
-            if (_main.Handle == 0) _main = _Create(false);
+            if (pass == VkPassKind.Scene)
+            {
+                if (_scene.Handle == 0) _scene = _Create(pass);
+                return _scene;
+            }
+            if (_main.Handle == 0) _main = _Create(pass);
             return _main;
         }
 
-        private Pipeline _Create(bool shadowPass)
+        private Pipeline _Create(VkPassKind pass)
         {
+            bool shadowPass = pass == VkPassKind.Shadow;
+            // Окно рисуется с переворотом оси Y, цели рендера без: там лицевая сторона другая
+            bool flipped = pass == VkPassKind.Main;
             PipelineDescription d = Description;
             var vk = _device.Vk;
             var entry = (byte*)SilkMarshal.StringToPtr("main");
@@ -609,7 +627,7 @@ namespace Mvk.Rendering.Vulkan
                     _ => CullModeFlags.None
                 },
                 // Окно с переворотом Y: лицевая сторона против часовой, как в GL; карта теней без переворота
-                FrontFace = shadowPass ? FrontFace.Clockwise : FrontFace.CounterClockwise,
+                FrontFace = flipped ? FrontFace.CounterClockwise : FrontFace.Clockwise,
                 LineWidth = 1f,
                 DepthBiasEnable = r.HasDepthBias,
                 DepthBiasConstantFactor = r.DepthBiasUnits,
@@ -668,6 +686,7 @@ namespace Mvk.Rendering.Vulkan
                 PColorBlendState = &blend,
                 PDynamicState = &dynamic,
                 Layout = Shader.PipelineLayout,
+                // Проход сцены совместим с проходом окна (те же форматы цвета и глубины)
                 RenderPass = shadowPass ? _device.DepthPass : _device.MainPass,
                 Subpass = 0
             };
@@ -720,6 +739,17 @@ namespace Mvk.Rendering.Vulkan
             _device.Vk.DeviceWaitIdle(_device.Device);
             if (_main.Handle != 0) _device.Vk.DestroyPipeline(_device.Device, _main, null);
             if (_shadow.Handle != 0) _device.Vk.DestroyPipeline(_device.Device, _shadow, null);
+            if (_scene.Handle != 0) _device.Vk.DestroyPipeline(_device.Device, _scene, null);
         }
+    }
+
+    /// <summary>
+    /// Вид прохода: окно (с переворотом оси Y), карта теней (только глубина), сцена в цель рендера с цветом
+    /// </summary>
+    internal enum VkPassKind
+    {
+        Main,
+        Shadow,
+        Scene
     }
 }
