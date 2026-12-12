@@ -1,4 +1,6 @@
 {
+    BurnOdds: 60,
+    IgniteOddsSunbathing: 50,
     АmbientOcclusion: false,
     LightOpacity: 1,
     NeedsRandomTick: true,

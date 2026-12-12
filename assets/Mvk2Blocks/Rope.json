@@ -1,4 +1,7 @@
 {
+    Combustibility: true,
+    BurnOdds: 30,
+    IgniteOddsSunbathing: 20,
     АmbientOcclusion: false,
     #UseNeighborBrightness: true,
     LightOpacity: 0,

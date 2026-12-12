@@ -1,4 +1,6 @@
 {
+    BurnOdds: 99,
+    IgniteOddsSunbathing: 90,
     UseNeighborBrightness: true,
     АmbientOcclusion: false,
     LightOpacity: 2,
