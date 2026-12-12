@@ -8,6 +8,7 @@
     NearbyRadius: 128.0,
     ZombieWeight: 2,
     BanditWeight: 1,
+    PoacherWeight: 1,
     GroupMin: 1,
     GroupMax: 3,
     GroupSpread: 3.0,

@@ -38,3 +38,5 @@ HoodUser:Капюшон
 MaskUser:Маска
 GlassesUser:Очки
 BackpackUser:Рюкзак с крипером
+SpawnPoacher:Яйцо браконьера
+SpawnPoacher.tip:Яйцо браконьера§u§cСтавит браконьера (врага) перед игроком§r

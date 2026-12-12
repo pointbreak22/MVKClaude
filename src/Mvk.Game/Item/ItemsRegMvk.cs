@@ -86,6 +86,10 @@ namespace Mvk.Game.Item
         /// </summary>
         public static ItemBase Terracotta { get; private set; }
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Яйцо браконьера
+        /// </summary>
+        public static ItemBase SpawnPoacher { get; private set; }
+        /// <summary>
         /// Нож
         /// </summary>
         public static ItemAbTool Knife { get; private set; }
@@ -474,6 +478,8 @@ namespace Mvk.Game.Item
             // [ПОВЕДЕНИЕ] Огонь: спички и терракота (последними, чтобы не сдвигать прежние индексы)
             ItemsReg.RegisterItemClass("Matches", Matches = new ItemFlint(1), _ItemsForBlock);
             ItemsReg.RegisterItemClass("Terracotta", Terracotta = new ItemBlock(BlocksRegMvk.Terracotta));
+            // [ПОВЕДЕНИЕ] Яйцо браконьера (последним)
+            ItemsReg.RegisterItemClass("SpawnPoacher", SpawnPoacher = new ItemSpawn(() => Mvk.Game.Entity.EntitiesRegMvk.PoacherId));
 
             // Объект регистрации и данных креативного инвентаря
             Creative = new ItemsCreative();

@@ -37,3 +37,5 @@ HoodUser:Hood
 MaskUser:Mask
 GlassesUser:Glasses
 BackpackUser:Creeper backpack
+SpawnPoacher:Poacher spawn egg
+SpawnPoacher.tip:Poacher spawn egg§u§cPlaces a poacher (enemy) in front of the player§r

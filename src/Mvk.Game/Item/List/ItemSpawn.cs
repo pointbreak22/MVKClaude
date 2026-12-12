@@ -13,6 +13,15 @@ namespace Mvk.Game.Item.List
     public class ItemSpawn : ItemBase
     {
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Индекс сущности, которую ставит яйцо (индексы известны после регистрации сущностей)
+        /// </summary>
+        private readonly Func<ushort> _entityId;
+
+        public ItemSpawn() : this(() => EntitiesRegMvk.ChickenId) { }
+
+        public ItemSpawn(Func<ushort> entityId) => _entityId = entityId;
+
+        /// <summary>
         /// Действие предмета ЛКМ.
         /// Для клиента.
         /// </summary>
@@ -72,7 +81,7 @@ namespace Mvk.Game.Item.List
             {
            //     for (int i = 0; i < 250; i++)
                 {
-                    EntityBase entity = Ce.Entities.CreateEntityServer(EntitiesRegMvk.ChickenId, worldServer);
+                    EntityBase entity = Ce.Entities.CreateEntityServer(_entityId(), worldServer);
                     worldServer.EntityDropsEntityInWorld(player, entity, true, false);
                 }
             }

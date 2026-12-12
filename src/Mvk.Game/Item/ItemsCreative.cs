@@ -64,6 +64,7 @@ namespace Mvk.Game.Item
             List<ItemStack> tabCraft = new List<ItemStack>();
             tabCraft.Add(new ItemStack(ItemsRegMvk.PieceStone));
             tabCraft.Add(new ItemStack(ItemsRegMvk.PieceDirt));
+            tabCraft.Add(new ItemStack(ItemsRegMvk.SpawnPoacher));
             tabCraft.Add(new ItemStack(ItemsRegMvk.DryGrass));
 
             // Раздел инструменты и оружие

@@ -1,0 +1,8 @@
+{
+    Parent: "_Base",
+    MaxStackSize: 16,
+    Width: 0.5625,
+    Height: 0.1875,
+    Sprite: "Items/SpawnPoacher",
+    SpriteGui: "Items/SpawnPoacher"
+}

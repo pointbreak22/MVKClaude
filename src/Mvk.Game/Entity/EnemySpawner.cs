@@ -35,7 +35,7 @@ namespace Mvk.Game.Entity
             public float DistanceMin = 50, DistanceMax = 100;
             public int MaxNearby = 6;
             public float NearbyRadius = 128;
-            public int ZombieWeight = 2, BanditWeight = 1;
+            public int ZombieWeight = 2, BanditWeight = 1, PoacherWeight = 1;
             public int GroupMin = 1, GroupMax = 3;
             public float GroupSpread = 3;
             public float SecondSiteChance = .35f;
@@ -58,6 +58,7 @@ namespace Mvk.Game.Entity
                     if (s.IsKey("NearbyRadius")) c.NearbyRadius = s.GetFloat("NearbyRadius");
                     if (s.IsKey("ZombieWeight")) c.ZombieWeight = Math.Max(0, s.GetInt("ZombieWeight"));
                     if (s.IsKey("BanditWeight")) c.BanditWeight = Math.Max(0, s.GetInt("BanditWeight"));
+                    if (s.IsKey("PoacherWeight")) c.PoacherWeight = Math.Max(0, s.GetInt("PoacherWeight"));
                     if (s.IsKey("GroupMin")) c.GroupMin = Math.Max(1, s.GetInt("GroupMin"));
                     if (s.IsKey("GroupMax")) c.GroupMax = Math.Max(c.GroupMin, s.GetInt("GroupMax"));
                     if (s.IsKey("GroupSpread")) c.GroupSpread = Math.Max(0, s.GetFloat("GroupSpread"));
@@ -121,15 +122,17 @@ namespace Mvk.Game.Entity
                 float cz = player.PosZ + MathF.Cos(angle) * distance;
                 if (!_Place(world, cx, cz, out _)) continue;
                 int count = Math.Min(limit, c.GroupMin + world.Rnd.Next(c.GroupMax - c.GroupMin + 1));
-                int spawned = 0, zombies = 0, bandits = 0;
+                int spawned = 0, zombies = 0, bandits = 0, poachers = 0;
                 for (int n = 0; n < count * 3 && spawned < count; n++)
                 {
                     float x = cx + (world.Rnd.NextFloat() * 2 - 1) * c.GroupSpread;
                     float z = cz + (world.Rnd.NextFloat() * 2 - 1) * c.GroupSpread;
                     if (!_Place(world, x, z, out int y)) continue;
-                    int all = c.ZombieWeight + c.BanditWeight;
+                    int all = c.ZombieWeight + c.BanditWeight + c.PoacherWeight;
                     if (all <= 0) return spawned;
-                    ushort id = world.Rnd.Next(all) < c.ZombieWeight ? EntitiesRegMvk.ZombieId : EntitiesRegMvk.BanditId;
+                    int roll = world.Rnd.Next(all);
+                    ushort id = roll < c.ZombieWeight ? EntitiesRegMvk.ZombieId
+                        : roll < c.ZombieWeight + c.BanditWeight ? EntitiesRegMvk.BanditId : EntitiesRegMvk.PoacherId;
                     if (Ce.Entities.CreateEntityServer(id, world) is not EntityHostileMvk hostile) return spawned;
                     hostile.PosX = MathF.Floor(x) + .5f;
                     hostile.PosY = y;
@@ -137,18 +140,27 @@ namespace Mvk.Game.Entity
                     hostile.Hunt = player;
                     world.SpawnEntityInWorld(hostile);
                     spawned++;
-                    if (hostile is EntityZombieMvk) zombies++; else bandits++;
+                    if (hostile is EntityZombieMvk) zombies++;
+                    else if (hostile is EntityPoacherMvk) poachers++;
+                    else bandits++;
                 }
                 if (spawned == 0) continue;
                 // Подсказка в чате: кто, с какой стороны и как далеко
-                string who = zombies > 0 && bandits > 0 ? "зомби " + zombies + ", разбойники " + bandits
-                    : zombies > 0 ? (zombies > 1 ? "зомби " + zombies : "зомби") : (bandits > 1 ? "разбойники " + bandits : "разбойник");
+                string who = _Who(zombies, "зомби", "зомби") + _Who(bandits, "разбойник", "разбойники")
+                    + _Who(poachers, "браконьер", "браконьеры");
+                who = who.Substring(2);
                 player.SendMessage(Mvk.Engine.Realms.ChatStyle.Red + (spawned > 1 ? "Появились враги: " : "Появился враг: ")
                     + who + ", " + _Side(cx - player.PosX, cz - player.PosZ) + ", " + (int)distance + " блоков");
                 return spawned;
             }
             return 0;
         }
+
+        /// <summary>
+        /// Часть подсказки о врагах одного вида: «, зомби», «, разбойники 2»; пусто, если их нет
+        /// </summary>
+        private static string _Who(int count, string one, string many)
+            => count == 0 ? "" : count == 1 ? ", " + one : ", " + many + " " + count;
 
         /// <summary>
         /// Место для врага в точке x, z: загруженный чанк, твёрдая земля, свободно над ней; y — высота ног

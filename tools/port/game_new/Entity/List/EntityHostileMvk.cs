@@ -5,6 +5,7 @@ using Mvk.Core.Maths;
 using Mvk.Engine.Entity;
 using Mvk.Engine.Entity.AI;
 using Mvk.Engine.Entity.AI.PathFinding;
+using Mvk.Engine.Entity.Inventory;
 using Mvk.Engine.Entity.Physics;
 using Mvk.Engine.Entity.Player;
 using Mvk.Engine.Entity.Sizes;
@@ -15,6 +16,8 @@ using Mvk.Engine.World.Block;
 using Mvk.Game.Entity.AI;
 using Mvk.Game.Entity.AI.PathFinding;
 using Mvk.Game.Entity.Damage;
+using Mvk.Game.Entity.Inventory;
+using Mvk.Game.Item;
 
 namespace Mvk.Game.Entity.List
 {
@@ -257,5 +260,56 @@ namespace Mvk.Game.Entity.List
         protected override void _AddAttackTask() => _tasks.AddTask(1, new EntityAIAttackRangedMvk(this, 1.2f, 10f, 26f, 40));
 
         protected override (string Alias, int Min, int Max) _Loot() => ("Arrow", 2, 5);
+    }
+
+    /// <summary>
+    /// [ПОВЕДЕНИЕ] Браконьер (решение пользователя 12.12): враг ближнего боя на основе зомби. Внешность из Vge
+    /// (bc88631, EntityPoacher): модель человека с текстурой HumanoidSample, кепка, рубашка, джинсы, ремень, ботинки
+    /// и красный топор в руке. Бьёт топором (3 урона, откат 24 такта), быстрее зомби. С шансом 1 из 6 роняет топор.
+    /// Защиты одеждой по частям тела (DamageHuman автора) нет: урон как у остальных врагов.
+    /// </summary>
+    public sealed class EntityPoacherMvk : EntityHostileMvk
+    {
+        public const string AliasPoacher = "Poacher";
+
+        /// <summary>
+        /// Уронить топор при исчезновении трупа (решается на сервере в момент смерти)
+        /// </summary>
+        private bool _dropAxe;
+
+        protected override float _GetHelathMax() => 20;
+
+        /// <summary>
+        /// Инвентарь как у сетевого игрока: правая рука и слоты одежды (внешность уходит клиентам при спавне)
+        /// </summary>
+        protected override void _CreateInventory()
+        {
+            Inventory = new InventoryList(1, InventoryPlayerMvk.ClothCount, 1 + InventoryPlayerMvk.ClothCount, false);
+            Inventory.OutsideChanged += (sender, e) => Render.OutsideItemChanged();
+        }
+
+        protected override void _InitServer()
+        {
+            base._InitServer();
+            Speed = .075f;
+            SightRange = 36;
+            // Слот одежды: 1 (правая рука) + номер одежды - 1
+            Inventory.SetStackInSlot(0, new ItemStack(ItemsRegMvk.AxeRed));
+            Inventory.SetStackInSlot((int)EnumCloth.Hat, new ItemStack(ItemsRegMvk.CapDark));
+            Inventory.SetStackInSlot((int)EnumCloth.Jacket, new ItemStack(ItemsRegMvk.ShirtBranded));
+            Inventory.SetStackInSlot((int)EnumCloth.Pants, new ItemStack(ItemsRegMvk.PantsJeans));
+            Inventory.SetStackInSlot((int)EnumCloth.Belt, new ItemStack(ItemsRegMvk.BeltBranded));
+            Inventory.SetStackInSlot((int)EnumCloth.Shoes, new ItemStack(ItemsRegMvk.BootsBranded));
+        }
+
+        protected override void _AddAttackTask() => _tasks.AddTask(1, new EntityAIAttackMeleeMvk(this, 1.35f, 3f, 24, .7f));
+
+        public override void SetDead()
+        {
+            if (!IsDead && GetHealth() <= 0 && _worldServer is WorldServer world) _dropAxe = world.Rnd.Next(6) == 0;
+            base.SetDead();
+        }
+
+        protected override (string Alias, int Min, int Max) _Loot() => _dropAxe ? ("AxeRed", 1, 1) : ("AxeRed", 0, 0);
     }
 }

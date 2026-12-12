@@ -18,6 +18,7 @@ namespace Mvk.Game.Entity
         /// </summary>
         public static ushort ZombieId { get; private set; }
         public static ushort BanditId { get; private set; }
+        public static ushort PoacherId { get; private set; }
 
         /// <summary>
         /// Инициализация Id
@@ -31,6 +32,7 @@ namespace Mvk.Game.Entity
                 if (alias == "Chicken") ChickenId = i;
                 else if (alias == EntityZombieMvk.AliasZombie) ZombieId = i;
                 else if (alias == EntityBanditMvk.AliasBandit) BanditId = i;
+                else if (alias == EntityPoacherMvk.AliasPoacher) PoacherId = i;
                 //else if (alias == "Droplet") DropletId = i;
             }
         }
@@ -50,6 +52,7 @@ namespace Mvk.Game.Entity
             // [ПОВЕДЕНИЕ] Враждебные мобы порта
             EntitiesReg.RegisterEntityClass(EntityZombieMvk.AliasZombie, typeof(EntityZombieMvk));
             EntitiesReg.RegisterEntityClass(EntityBanditMvk.AliasBandit, typeof(EntityBanditMvk));
+            EntitiesReg.RegisterEntityClass(EntityPoacherMvk.AliasPoacher, typeof(EntityPoacherMvk));
 
             //ModelEntitiesReg.RegisterModelEntityClass("Chick");
             //EntitiesReg.RegisterEntityClass("Robinson", typeof(EntityThrowable));

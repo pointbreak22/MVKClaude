@@ -142,6 +142,7 @@ namespace Mvk.Game.Entity.Player
                 || source == (byte)EnumDamageSource.Lava) return "сгорел";
             if (attacker is PlayerBase killer) return "убит игроком " + killer.Login;
             if (attacker is EntityZombieMvk) return "убит зомби";
+            if (attacker is EntityPoacherMvk) return "убит браконьером";
             if (attacker is EntityHostileMvk) return "убит разбойником";
             if (attacker != null) return "убит";
             return "погиб";

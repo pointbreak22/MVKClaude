@@ -69,7 +69,7 @@ namespace Mvk.Desktop
     }
 
     /// <summary>
-    /// /summon [количество] [расстояние] [Chicken|Zombie|Bandit]: поставить мобов перед игроком (по направлению взгляда)
+    /// /summon [количество] [расстояние] [Chicken|Zombie|Bandit|Poacher]: поставить мобов перед игроком (по направлению взгляда)
     /// </summary>
     internal sealed class CommandSummon : CommandBase
     {
@@ -86,6 +86,7 @@ namespace Mvk.Desktop
             {
                 "Zombie" => EntitiesRegMvk.ZombieId,
                 "Bandit" => EntitiesRegMvk.BanditId,
+                "Poacher" => EntitiesRegMvk.PoacherId,
                 _ => EntitiesRegMvk.ChickenId
             };
             WorldServer world = player.GetWorldServer();
