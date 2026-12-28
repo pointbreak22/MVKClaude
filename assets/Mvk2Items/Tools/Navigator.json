@@ -1,0 +1,9 @@
+{
+    MaxStackSize: 1,
+    MaxDamage: 100,
+    SlotClothIndex: 1,
+    Width: 0.5625,
+    Height: 0.1875,
+    Sprite: "Items/Tools/Navigator",
+    SpriteGui: "Items/Tools/Navigator"
+}

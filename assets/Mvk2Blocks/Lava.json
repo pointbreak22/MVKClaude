@@ -1,4 +1,5 @@
 {
+    MapColor: "BA4C00",
     АmbientOcclusion: false,
     UseNeighborBrightness: true,
     Translucent: true,

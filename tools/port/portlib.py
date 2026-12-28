@@ -1,8 +1,9 @@
 """Общие помощники для скриптов швов: правка файлов Engine с проверкой, что замена нашлась."""
 import os, re, sys
-ROOT = r"E:\Projects\Games\MvkClaude"
+# Корень репозитория; MVK_ROOT задаёт другой (рабочее дерево git worktree), MVK_ORIG — где лежит оригинал
+ROOT = os.environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude")
 ENG = os.path.join(ROOT, r"src\Mvk.Engine")
-ORIG = os.path.join(ROOT, r"original\src")
+ORIG = os.environ.get("MVK_ORIG", os.path.join(ROOT, r"original\src"))
 
 def load(rel, base=ENG):
     return open(os.path.join(base, rel), "rb").read().decode("utf-8-sig").replace("\r\n", "\n")

@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using Mvk.Core.Json;
 using Mvk.Engine.Entity.Player;
@@ -131,10 +131,18 @@ namespace Mvk.Game.Entity.Player
                 // [ПОВЕДЕНИЕ] Штраф за смерть (по умолчанию выключен, DropOnDeath): карманы, левая рука и рюкзак
                 // выпадают на месте гибели, одежда остаётся
                 if (_deadTicks == 0 && c.DropOnDeath) _DropInventory(player);
+                // [ПОВЕДЕНИЕ] Место смерти на карте навигатора
+                if (_deadTicks == 0) player.Navigator?.SetPoint(player, Mvk.Engine.Navigator.NavigatorType.DiedHere,
+                    (int)System.MathF.Floor(player.PosX), (int)System.MathF.Floor(player.PosZ));
                 if (++_deadTicks >= c.RespawnDelay) _Respawn(player);
                 return;
             }
             _deadTicks = 0;
+            // [ПОВЕДЕНИЕ] Место возрождения на карте навигатора
+            if (player.Navigator != null && player.Navigator.Points[(int)Mvk.Engine.Navigator.NavigatorType.RespawnPoint].IsEmpty)
+            {
+                player.Navigator.SetPoint(player, Mvk.Engine.Navigator.NavigatorType.RespawnPoint, _SpawnX, _SpawnZ);
+            }
             if (player.CreativeMode || player.IsSpectator() || health <= 0)
             {
                 _healthPrev = health;

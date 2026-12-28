@@ -18,7 +18,7 @@ namespace Mvk.Game.Client.Renderer
         /// <summary>Крупный шрифт</summary>
         public FontBase? FontLarge { get; private set; }
 
-        private uint _windowBig, _windowSmall, _chat, _hud, _inventory, _conteinerStorage, _itemMet;
+        private uint _windowBig, _windowSmall, _chat, _hud, _inventory, _conteinerStorage, _itemMet, _minimap;
 
         public RenderMvk(RenderContext context) : base(context) { }
 
@@ -49,6 +49,9 @@ namespace Mvk.Game.Client.Renderer
         public void BindTextureConteinerStorage() => Texture.BindTexture(_conteinerStorage);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void BindTextureItemMet() => Texture.BindTexture(_itemMet);
+        /// <summary>[ПОВЕДЕНИЕ] Рамка и значки миникарты навигатора</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void BindTextureMinimap() => Texture.BindTexture(_minimap);
 
         #endregion
 
@@ -70,6 +73,7 @@ namespace Mvk.Game.Client.Renderer
             _inventory = _Set(buffereds, "Inventory");
             _conteinerStorage = _Set(buffereds, "ConteinerStorage");
             _itemMet = _Set(buffereds, "ItemMet");
+            _minimap = _Set(buffereds, "Minimap");
         }
 
         private uint _Set(Dictionary<string, BufferedImage> buffereds, string name)
@@ -91,6 +95,8 @@ namespace Mvk.Game.Client.Renderer
         ConteinerStorage,
         Sun,
         Moon,
-        ItemMet
+        ItemMet,
+        /// <summary>[ПОВЕДЕНИЕ] Миникарта навигатора</summary>
+        Minimap
     }
 }

@@ -44,6 +44,10 @@ namespace Mvk.Game.Client.Gui
         /// </summary>
         private readonly HudVitals _vitals;
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Миникарта навигатора
+        /// </summary>
+        private readonly HudMinimap _minimap;
+        /// <summary>
         /// Список буфера для построения сеток
         /// </summary>
         private readonly ListFlout _listBuffer = new ListFlout();
@@ -67,6 +71,7 @@ namespace Mvk.Game.Client.Gui
             _inventoryPlayer = _game.Player.Inventory as InventoryPlayerMvk;
             _gunCooldown = new HudGunCooldown(_game, _inventoryPlayer, new MeshGuiColor(renderMvk));
             _vitals = new HudVitals(_game, new MeshGuiColor(renderMvk));
+            _minimap = new HudMinimap(_game, renderMvk);
 
             // Изменён лимит карманов
             _inventoryPlayer.LimitPocketChanged += (sender, e) => _RenderInventoryBg();
@@ -248,6 +253,13 @@ namespace Mvk.Game.Client.Gui
                 }
             }
             _renderMvk.ShaderBindGuiColor(0, 0);
+            // [ПОВЕДЕНИЕ] Миникарта, пока навигатор в руке
+            if (_minimap.Update())
+            {
+                Render.DepthOff();
+                _minimap.Draw();
+                _renderMvk.BindTextureHud();
+            }
             Render.DepthOn();
         }
 
@@ -258,6 +270,7 @@ namespace Mvk.Game.Client.Gui
             _meshInventorySelect?.Dispose();
             _gunCooldown?.Dispose();
             _vitals?.Dispose();
+            _minimap?.Dispose();
             _renderSlots.Dispose();
         }
     }

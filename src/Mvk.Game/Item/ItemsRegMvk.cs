@@ -264,6 +264,14 @@ namespace Mvk.Game.Item
         public static ItemCloth ShoesUser { get; private set; }
         public static ItemCloth HoodUser { get; private set; }
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Навигатор: миникарта, пока он в руке
+        /// </summary>
+        public static ItemNavigator Navigator { get; private set; }
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Батарейка: заряд навигатора
+        /// </summary>
+        public static ItemBase Battery { get; private set; }
+        /// <summary>
         /// [ПОВЕДЕНИЕ] Маска и очки из скина пользователя (слот лица)
         /// </summary>
         public static ItemCloth MaskUser { get; private set; }
@@ -462,6 +470,10 @@ namespace Mvk.Game.Item
             MaskUser = ItemsReg.RegisterItemClothClass("MaskUser");
             GlassesUser = ItemsReg.RegisterItemClothClass("GlassesUser");
             BackpackUser = ItemsReg.RegisterItemClothClass("BackpackUser");
+
+            // [ПОВЕДЕНИЕ] Навигатор с миникартой и батарейка к нему
+            ItemsReg.RegisterItemClass("Navigator", Navigator = new ItemNavigator(), _Tools);
+            ItemsReg.RegisterItemClass("Battery", Battery = new ItemBase());
 
             // Объект регистрации и данных креативного инвентаря
             Creative = new ItemsCreative();

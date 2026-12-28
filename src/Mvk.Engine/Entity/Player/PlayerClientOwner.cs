@@ -210,7 +210,9 @@ namespace Mvk.Engine.Entity.Player
         {
             if (Options.ControlForward == index)
             {
-                Movement.SetForward(down);
+                // [ПОВЕДЕНИЕ] Ловкость ускоряет движение вперёд (на уровне 0 множитель 1)
+                if (down) Movement.SetForward(Attributes.GetAgilityForward());
+                else Movement.SetForward(false);
                 Physics.AwakenPhysics();
             }
             else if (Options.ControlBack == index)
@@ -1116,6 +1118,16 @@ namespace Mvk.Engine.Entity.Player
         {
             _game.Host.ChatMessage(packet.Message);
         }
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Пакет опыта атрибутов
+        /// </summary>
+        public void PacketPlayerAttributes(PacketS0APlayerAttributes packet) => Attributes.ReceivedPacket(packet);
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Пакет точек навигатора
+        /// </summary>
+        public void PacketNavigatorManager(PacketS2CNavigatorManager packet) => Navigator?.ReceivedPacket(packet);
 
         /// <summary>
         /// Задать атрибуты игроку

@@ -87,6 +87,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public const string ParticleColors = "ParticleColors";
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Цвет блока на карте навигатора, RRGGBB
+        /// </summary>
+        public const string MapColor = "MapColor";
+        /// <summary>
         /// Сколько требуется частичек при разрушении блока. (int)
         /// </summary>
         public const string ParticleCount = "ParticleCount";

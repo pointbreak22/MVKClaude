@@ -1,4 +1,5 @@
-﻿using Mvk.Game.Entity.Damage;
+﻿using Mvk.Engine.Navigator;
+using Mvk.Game.Entity.Damage;
 using Mvk.Game.Entity.Inventory;
 using Mvk.Game.Item;
 using Mvk.Game.Packets;
@@ -121,6 +122,7 @@ namespace Mvk.Game.Entity.List
         protected override void _CreateInventory()
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(this);
+            Navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, ItemsRegMvk.Battery.IndexItem);
             InvPlayer.SlotSetted += _InventoryPlayer_SlotSetted;
             InvPlayer.SlotStorageChanged += _InventoryPlayer_SlotStorageChanged;
         }

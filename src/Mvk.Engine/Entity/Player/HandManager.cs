@@ -584,7 +584,8 @@ namespace Mvk.Engine.Entity.Player
                         _blankShotAction = true;
                     }
                     _pauseAction = resultAction.Pause;
-                    //Console.Write(_pauseAction + " ");
+                    // [ПОВЕДЕНИЕ] Ловкость укорачивает паузу руки
+                    if (_pauseAction > 0) _pauseAction = (int)(_pauseAction * _player.Attributes.GetAgilityPause());
                 }
                 else if (moving.IsBlock())
                 {
@@ -594,7 +595,7 @@ namespace Mvk.Engine.Entity.Player
                         // Разрушение блока без предмета
                         _BlockDigging(moving.BlockPosition);
                         //Console.WriteLine("BlockDigging");
-                        _pauseAction = 6;
+                        _pauseAction = (int)(6 * _player.Attributes.GetAgilityPause());
                     }
                     else
                     {

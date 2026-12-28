@@ -35,3 +35,6 @@ HoodUser:Hood
 MaskUser:Mask
 GlassesUser:Glasses
 BackpackUser:Creeper backpack
+
+Navigator:Navigator
+Battery:Battery§u3.7 volts§r

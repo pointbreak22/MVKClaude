@@ -36,3 +36,6 @@ HoodUser:Капюшон
 MaskUser:Маска
 GlassesUser:Очки
 BackpackUser:Рюкзак с крипером
+
+Navigator:Навигатор
+Battery:Батарейка§u3,7 вольт§r

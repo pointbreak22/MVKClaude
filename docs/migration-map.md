@@ -53,3 +53,5 @@
 | (новое) двуручность, сила удара, крит | `InventoryBase.HandBusy`, `ItemBase.Forearm`/`DigStrength`/`CritMultiplier`, швы `combat_two_hands.py`, `game_seam8_projectile_torch_hands_mining_combat.py` | ✅ этап 8.3 |
 | (новое) щит в любой руке, «крест» | `game_new/Entity/Player/HandManagerMvkHands.cs`, швы `controls_shield_hands.py`, `game_seam8_projectile_torch_hands_mining_combat_shield.py` | ✅ этап 8.4 |
 | (новое) единый бросок | `ItemBase.OnThrow`, C0C `ThrowBegin`/`ThrowEnd`, `game_new/Entity/List/EntityTorchMvk.cs`, швы `throw_hands.py`, `game_seam8_projectile_torch_hands_mining_combat_shield_throw.py` | ✅ |
+| (новое, апстрим после dfbd814) навигатор и миникарта | `Vge/Navigator` → `tools/port/new/Navigator`, пакеты `S2C`/`C0F`, `ItemNavigator` (`game_new`), `MinimapRender`/`ChunkRender.Map` → `Mvk.Game.Client/Gui/HudMinimap.cs`, швы `navigator_attributes.py`, `game_seam9_xnavigator.py`; экран навигатора не перенесён | ✅ |
+| (новое, апстрим после dfbd814) атрибуты игрока | `Vge/Entity/Attributes` → `tools/port/new/Entity/Attributes`, пакет `S0A`, шов `navigator_attributes.py` | ✅ |

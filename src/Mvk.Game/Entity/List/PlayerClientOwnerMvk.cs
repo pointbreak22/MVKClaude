@@ -1,4 +1,6 @@
-﻿using Mvk.Game.Entity.Inventory;
+﻿using Mvk.Game.Item;
+using Mvk.Engine.Navigator;
+using Mvk.Game.Entity.Inventory;
 using Mvk.Game.Entity.Player;
 using Mvk.Engine.Entity.Render;
 using System;
@@ -72,6 +74,7 @@ namespace Mvk.Game.Entity.List
         protected override void _CreateInventory()
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
+            Navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, ItemsRegMvk.Battery.IndexItem);
             Inventory.OutsideChanged += (sender, e) => Render.OutsideItemChanged();
             InvPlayer.CurrentIndexChanged += _InvPlayer_CurrentIndexChanged;
         }

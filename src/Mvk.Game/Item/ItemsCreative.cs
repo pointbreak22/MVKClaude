@@ -91,6 +91,8 @@ namespace Mvk.Game.Item
             tabTools.Add(new ItemStack(ItemsRegMvk.Powder, 32));
             tabTools.Add(new ItemStack(ItemsRegMvk.Shell, 32));
             tabTools.Add(new ItemStack(ItemsRegMvk.Dynamite));
+            tabTools.Add(new ItemStack(ItemsRegMvk.Navigator));
+            tabTools.Add(new ItemStack(ItemsRegMvk.Battery, 20));
 
 
             // Раздел одежда

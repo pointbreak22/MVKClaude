@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Mvk.Engine.Navigator;
+using Mvk.Engine.Entity.Attributes;
+using System;
 #nullable enable
 using System.Runtime.CompilerServices;
 using Mvk.Engine.Entity.Sizes;
@@ -46,6 +48,14 @@ namespace Mvk.Engine.Entity.Player
         /// Творческий режим, бесконечный инвентарь, и всё ломаем за один клик
         /// </summary>
         public bool CreativeMode { get; protected set; } = false;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Атрибуты игрока: сила, ловкость, интеллект
+        /// </summary>
+        public AttributesBase Attributes { get; } = new AttributesBase();
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Навигатор: точки и заряд (создаёт наследник игры)
+        /// </summary>
+        public NavigatorManager? Navigator { get; protected set; }
 
         /// <summary>
         /// Последнее время пинга в милисекундах

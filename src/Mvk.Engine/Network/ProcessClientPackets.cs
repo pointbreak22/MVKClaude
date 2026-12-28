@@ -108,6 +108,7 @@ namespace Mvk.Engine.Network
                 case 0x06: _Handle06PlayerEntryRemove((PacketS06PlayerEntryRemove)packet); break;
                 case 0x07: _Handle07RespawnInWorld((PacketS07RespawnInWorld)packet); break;
                 case 0x08: _Handle08PlayerPosLook((PacketS08PlayerPosLook)packet); break;
+                case 0x0A: Game.Player.PacketPlayerAttributes((PacketS0APlayerAttributes)packet); break;
                 case 0x0B: _Handle0BAnimation((PacketS0BAnimation)packet); break;
                 case 0x0C: _Handle0CSpawnPlayer((PacketS0CSpawnPlayer)packet); break;
                 case 0x0F: _Handle0FSpawnMob((PacketS0FSpawnMob)packet); break;
@@ -121,6 +122,7 @@ namespace Mvk.Engine.Network
                 case 0x29: _Handle29SoundEffect((PacketS29SoundEffect)packet); break;
                 case 0x2A: _Handle2AParticles((PacketS2AParticles)packet); break;
                 case 0x2B: _Handle2BEnvironment((PacketS2BEnvironment)packet); break;
+                case 0x2C: Game.Player.PacketNavigatorManager((PacketS2CNavigatorManager)packet); break;
                 case 0x2F: _Handle2FSetSlot((PacketS2FSetSlot)packet); break;
                 case 0x30: _Handle30WindowItems((PacketS30WindowItems)packet); break;
                 case 0x3A: _Handle3AMessage((PacketS3AMessage)packet); break;

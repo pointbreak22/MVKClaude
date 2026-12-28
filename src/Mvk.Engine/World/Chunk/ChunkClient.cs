@@ -16,6 +16,10 @@ namespace Mvk.Engine.World.Chunk
         /// Дистанция до камеры, для рендера, пополняется в момент FrustumCulling
         /// </summary>
         public int Distance;
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Счётчик изменений блоков чанка: карта навигатора перестраивает тайл, когда он сменился
+        /// </summary>
+        public int MapVersion;
 
         /// <summary>
         /// Клиентский мир

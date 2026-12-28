@@ -87,6 +87,10 @@ namespace Mvk.Engine.World.Block
         /// </summary>
         public Vector3[] ParticleColors { get; protected set; } = null!;
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Цвет блока на карте навигатора 0xRRGGBB; 0 — не задан (карта возьмёт цвет текстуры)
+        /// </summary>
+        public int MapColor { get; private set; }
+        /// <summary>
         /// Количесто частичек при разрушении блока
         /// </summary>
         public byte ParticleCount { get; protected set; } = 50;
@@ -388,6 +392,10 @@ namespace Mvk.Engine.World.Block
                     {
                         float[] ar = json.GetArray().ToArrayFloat();
                         Color = new Vector3(ar[0], ar[1], ar[2]);
+                    }
+                    if (json.IsKey(Ctb.MapColor))
+                    {
+                        MapColor = Convert.ToInt32(json.GetString(), 16) & 0xFFFFFF;
                     }
                     if (json.IsKey(Ctb.ParticleColors))
                     {

@@ -1,4 +1,6 @@
-﻿using Mvk.Engine.Entity.Inventory;
+﻿using Mvk.Engine.Navigator;
+using Mvk.Engine.Entity.Attributes;
+using Mvk.Engine.Entity.Inventory;
 #nullable enable
 using System;
 using System.IO;
@@ -257,6 +259,8 @@ namespace Mvk.Engine.Entity.Player
 
             // Обновление урона
             Damage?.Update();
+            // [ПОВЕДЕНИЕ] Заряд навигатора в руке
+            Navigator?.UpdateServer(this);
 
             // Обновить наличие блоков в каких находится игрок
             UpdatePresenceBlocks(GetWorldServer());
@@ -415,6 +419,11 @@ namespace Mvk.Engine.Entity.Player
         /// <summary>
         /// Пакет: позиции игрока
         /// </summary>
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Опыт ловкости за перемещение
+        /// </summary>
+        private readonly AttributeAgility _agility = new AttributeAgility();
+
         public void PacketPlayerPosition(PacketC04PlayerPosition packet)
         {
             OnGround = packet.OnGround;
@@ -423,6 +432,8 @@ namespace Mvk.Engine.Entity.Player
                 float dx = packet.X - PosX, dy = packet.Y - PosY, dz = packet.Z - PosZ;
                 _speed = Math.Max(MathF.Sqrt(dx * dx + dz * dz), -dy);
                 _speedTick = _server.TickCounterGlobal;
+                // [ПОВЕДЕНИЕ] Опыт ловкости за перемещение
+                _agility.AddMovement(this, dx, dy, dz);
                 PosX = packet.X;
                 PosY = packet.Y;
                 PosZ = packet.Z;
@@ -551,6 +562,8 @@ namespace Mvk.Engine.Entity.Player
                         else if (IsMomentum()) damage *= stack != null ? stack.Item.CritMultiplier : 1.5f;
                         // [ПОВЕДЕНИЕ] Удар тратит выносливость, без неё слабее
                         damage *= StaminaFactor(StaminaAction.Attack);
+                        // [ПОВЕДЕНИЕ] Сила
+                        damage *= Attributes.GetStrengthDamage();
 
                         if (entity.Damage.OnAttack((byte)EnumDamageSource.Player, 
                             packet.HitY, damage, this))
@@ -561,6 +574,8 @@ namespace Mvk.Engine.Entity.Player
                                 Math.Clamp(packet.Y, -.3f, .3f) * knockback, Math.Clamp(packet.Z, -1, 1) * knockback);
                             // [ПОВЕДЕНИЕ] Износ оружия или инструмента при ударе (сервер)
                             if (stack != null) ItemWear.DamageHeld(this, 1);
+                            // [ПОВЕДЕНИЕ] Опыт силы за удар
+                            Attributes.Add(this, EnumAttribute.Strength);
                         }
                     }
                 }
@@ -772,7 +787,9 @@ namespace Mvk.Engine.Entity.Player
             float acceleration = stack != null ? stack.Item.DigAcceleration(block, this)
                 : (CanHitBlock(block) ? 1 : 0);
             if (acceleration <= 0) return;
-            float need = (int)(block.Hardness * acceleration);
+            // [ПОВЕДЕНИЕ] Сила ускоряет добычу, удар по блоку даёт опыт силы
+            float need = (int)(block.Hardness * acceleration * Attributes.GetStrengthDig());
+            if (block.Hardness > 0) Attributes.Add(this, EnumAttribute.Strength);
             float strength = stack != null ? stack.Item.DigStrength(block, this) : 1;
             if (block.Hardness <= 0 || CreativeMode || worldServer.BlockHits.Hit(worldServer, pos, need, strength))
             {
@@ -933,6 +950,21 @@ namespace Mvk.Engine.Entity.Player
         public virtual void PacketClickWindow(PacketC0EClickWindow packet) { }
 
         /// <summary>
+        /// [ПОВЕДЕНИЕ] Пакет: игрок ставит или убирает свою точку навигатора (цветные точки и задание)
+        /// </summary>
+        public void PacketPointNavigator(PacketC0FPointNavigator packet)
+        {
+            if (Navigator == null || packet.Index < (int)NavigatorType.Exercise
+                || packet.Index >= NavigatorManager.PointMax) return;
+            if (packet.IsRemove) Navigator.RemovePoint(this, packet.Index);
+            else
+            {
+                string name = packet.Name.Length > 24 ? packet.Name.Substring(0, 24) : packet.Name;
+                Navigator.SetPoint(this, (NavigatorType)packet.Index, packet.X, packet.Z, name);
+            }
+        }
+
+        /// <summary>
         /// Пакет: Параметры игрока
         /// </summary>
         public void PacketPlayerSetting(PacketC15PlayerSetting packet)
@@ -989,6 +1021,9 @@ namespace Mvk.Engine.Entity.Player
             SendPacket(new PacketS30WindowItems(true, Inventory.GetAll()));
             // Атрибуты игрока
             SendPlayerAbilities();
+            // [ПОВЕДЕНИЕ] Опыт атрибутов и точки навигатора
+            SendPacket(Attributes.ToPacket());
+            if (Navigator != null) SendPacket(Navigator.ToPacket());
 
             // И другие пакеты, такие как позиция и инвентарь и прочее
 
@@ -1130,6 +1165,9 @@ namespace Mvk.Engine.Entity.Player
             nbt.SetBool("DisableDamage", DisableDamage);
             nbt.SetBool("Invisible", IsSpectator());
             nbt.SetBool("Sneak", IsSneaking());
+            // [ПОВЕДЕНИЕ] Атрибуты и точки навигатора
+            Attributes.WriteToNBT(nbt);
+            Navigator?.WriteToNBT(nbt);
         }
 
         public override void ReadFromNBT(TagCompound nbt)
@@ -1144,6 +1182,9 @@ namespace Mvk.Engine.Entity.Player
             DisableDamage = nbt.GetBool("DisableDamage");
             SetSpectator(nbt.GetBool("Invisible"));
             SetSneaking(nbt.GetBool("Sneak"));
+            // [ПОВЕДЕНИЕ] Атрибуты и точки навигатора
+            Attributes.ReadFromNBT(nbt);
+            Navigator?.ReadFromNBT(nbt);
         }
 
         #endregion

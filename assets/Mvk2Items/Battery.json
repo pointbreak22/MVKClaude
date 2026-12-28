@@ -1,0 +1,7 @@
+{
+    MaxStackSize: 20,
+    Width: 0.5625,
+    Height: 0.1875,
+    Sprite: "Items/Battery",
+    SpriteGui: "Items/Battery"
+}

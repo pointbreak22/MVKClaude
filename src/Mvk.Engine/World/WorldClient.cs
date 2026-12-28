@@ -138,6 +138,7 @@ namespace Mvk.Engine.World
                     ChunkClient chunk = ChunkPrClient.GetChunkClient(x, z);
                     if (chunk != null)
                     {
+                        chunk.MapVersion++;
                         for (y = c0y; y <= c1y; y++)
                         {
                             chunk.ModifiedToRender(y);

@@ -26,6 +26,7 @@ namespace Mvk.Engine.Network
                 case 0x06: return new PacketS06PlayerEntryRemove();
                 case 0x07: return new PacketS07RespawnInWorld();
                 case 0x08: return new PacketS08PlayerPosLook();
+                case 0x0A: return new PacketS0APlayerAttributes();
                 case 0x0B: return new PacketS0BAnimation();
                 case 0x0C: return new PacketS0CSpawnPlayer();
                 case 0x0F: return new PacketS0FSpawnMob();
@@ -40,6 +41,7 @@ namespace Mvk.Engine.Network
                 case 0x29: return new PacketS29SoundEffect();
                 case 0x2A: return new PacketS2AParticles();
                 case 0x2B: return new PacketS2BEnvironment();
+                case 0x2C: return new PacketS2CNavigatorManager();
                 case 0x2F: return new PacketS2FSetSlot();
                 case 0x30: return new PacketS30WindowItems();
                 case 0x3A: return new PacketS3AMessage();
@@ -70,6 +72,7 @@ namespace Mvk.Engine.Network
                 case 0x0B: return new PacketC0BBlocking();
                 case 0x0C: return new PacketC0CHandControl();
                 case 0x0E: return new PacketC0EClickWindow();
+                case 0x0F: return new PacketC0FPointNavigator();
                 case 0x14: return new PacketC14Message();
                 case 0x15: return new PacketC15PlayerSetting();
                 case 0x20: return new PacketC20AcknowledgeChunks();
