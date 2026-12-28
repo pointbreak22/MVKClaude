@@ -46,6 +46,7 @@ namespace Mvk.Desktop
             managerCommand.Registration(new CommandHurt(Server));
             managerCommand.Registration(new CommandSetBlock(Server));
             managerCommand.Registration(new CommandHold(Server));
+            managerCommand.Registration(new CommandAttribute(Server));
             managerCommand.Registration(new CommandAttack(Server));
             managerCommand.Registration(new CommandBlock(Server));
             managerCommand.Registration(new CommandUse(Server));
@@ -301,7 +302,29 @@ namespace Mvk.Desktop
     }
 
     /// <summary>
-    /// /hold псевдоним [количество]: положить предмет в правую руку (текущий слот)
+    /// [ПОВЕДЕНИЕ] /attr strength|agility|intelligence очки: добавить очки атрибута (проверка уровней и сообщений)
+    /// </summary>
+    internal sealed class CommandAttribute : CommandBase
+    {
+        public CommandAttribute(GameServer server) : base(server) => Name = "attr";
+
+        public override string UseCommand(CommandSender sender)
+        {
+            PlayerServer player = sender.GetPlayer();
+            string[] p = sender.GetCommandParams();
+            if (player == null || p.Length < 2) return ChatStyle.Red + "attr: strength|agility|intelligence очки";
+            if (!System.Enum.TryParse(p[0], true, out Mvk.Engine.Entity.Attributes.EnumAttribute attribute))
+            {
+                return ChatStyle.Red + "attr: нет атрибута " + p[0];
+            }
+            player.Attributes.Add(player, attribute, int.Parse(p[1], CultureInfo.InvariantCulture));
+            System.Console.WriteLine("attr " + attribute + " " + player.Attributes.Get(attribute));
+            return "";
+        }
+    }
+
+    /// <summary>
+    /// /hold псевдоним [количество] [met]: положить предмет в правую руку (текущий слот); met — заряд, износ
     /// </summary>
     internal sealed class CommandHold : CommandBase
     {
@@ -314,10 +337,12 @@ namespace Mvk.Desktop
             string[] p = sender.GetCommandParams();
             if (p.Length == 0) return ChatStyle.Red + "hold: нужен псевдоним предмета";
             int amount = p.Length > 1 ? int.Parse(p[1], CultureInfo.InvariantCulture) : 1;
+            int met = p.Length > 2 ? int.Parse(p[2], CultureInfo.InvariantCulture) : 0;
             for (int i = 0; i < Ce.Items.ItemAlias.Length; i++)
             {
                 if (Ce.Items.ItemAlias[i] != p[0]) continue;
-                player.Inventory.SetInventorySlotContents(player.Inventory.GetCurrentIndex(), new ItemStack(Ce.Items.ItemObjects[i], (byte)amount));
+                player.Inventory.SetInventorySlotContents(player.Inventory.GetCurrentIndex(),
+                    new ItemStack(Ce.Items.ItemObjects[i], (byte)amount, 0, (byte)met));
                 return "";
             }
             return ChatStyle.Red + "hold: нет предмета " + p[0];
@@ -450,13 +475,12 @@ namespace Mvk.Desktop
         /// </summary>
         private static readonly (string Alias, int Amount)[] _items =
         {
-            ("SwordIron", 1), ("PickaxeIron", 1), ("Shield", 1), ("Knife", 1), ("Spear", 1), ("Torch", 0), ("Cobblestone", 0), ("Bow", 1),
+            ("SwordIron", 1), ("PickaxeIron", 1), ("Shield", 1), ("Knife", 1), ("Spear", 1), ("Torch", 0), ("Cobblestone", 0), ("Navigator", 1), ("Battery", 5), ("Bow", 1),
             ("Arrow", 0), ("Musket", 1), ("DoubleBarrel", 1), ("Bullet", 0), ("Powder", 0), ("Shell", 0),
             ("Dynamite", 0), ("Flint", 1), ("Hook", 1), ("Rope", 0), ("AxeIron", 1), ("ShovelIron", 1),
             ("HoeIron", 1), ("Bucket", 1), ("BucketWater", 1), ("Cobweb", 0), ("Glass", 0), ("PieceStone", 0),
             ("HelmetIron", 1), ("ChestplateIron", 1), ("LeggingsIron", 1), ("BootsIron", 1),
-            ("HoodieUser", 1), ("PantsUser", 1), ("ShoesUser", 1), ("HoodUser", 1), ("MaskUser", 1), ("GlassesUser", 1), ("BackpackUser", 1),
-            ("Navigator", 1), ("Battery", 5)
+            ("HoodieUser", 1), ("PantsUser", 1), ("ShoesUser", 1), ("HoodUser", 1), ("MaskUser", 1), ("GlassesUser", 1), ("BackpackUser", 1)
         };
 
         public override string UseCommand(CommandSender sender)
