@@ -66,11 +66,17 @@ namespace Mvk.Game.Client.Gui
             _meshMet = new MeshGuiColor(_renderMvk.GetOpenGL());
         }
 
+        /// <summary>
+        /// Перед слотом: у каждого слота своя сетка, в отличие от общей сетки HUD. Буферы полоски износа и меты
+        /// чистятся тоже, иначе при перерисовке слота старые полоски копились (исправление из оригинала, 86b97442)
+        /// </summary>
         public void Clear()
         {
             _isDamage = false;
             _isMet = false;
             _isText = false;
+            _listBufferDamage.Clear();
+            _listBufferMet.Clear();
         }
 
         /// <summary>
