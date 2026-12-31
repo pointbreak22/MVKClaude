@@ -4,8 +4,8 @@
 Запуск: python port_client.py"""
 import os
 from portconv import convert, read
-root = r"E:\Projects\Games\MvkClaude"
-src = os.path.join(root, r"original\src\Vge")
+root = os.environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude")
+src = os.path.join(os.environ.get("MVK_ORIG", os.path.join(root, r"original\src")), "Vge")
 dst = os.path.join(root, r"src\Mvk.Engine.Client")
 
 FILES = [

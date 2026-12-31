@@ -6,10 +6,11 @@ ThrowCharge (тактов до полного замаха), ThrowEntity (псе
 Клиент сообщает начало и конец замаха (C0C ThrowBegin, ThrowEnd); время замаха по своим тактам, силу, снаряд
 и расход предмета считает сервер (ItemBase.OnThrow, по умолчанию EntityProjectile.Throw). Творческий режим
 бросает прежним путём предметов."""
+import os
 from portlib import load, save, rep, add_using
 
 rel = r"Network\Packets\Client\PacketC0CHandControl.cs"
-t = load(rel, r"E:\Projects\Games\MvkClaude\tools\port\new")
+t = load(rel, os.path.join(os.path.dirname(os.path.abspath(__file__)), "new"))
 assert "ThrowBegin" in t, "PacketC0CHandControl: нет ThrowBegin в new/"
 
 rel = r"Item\ItemBase.cs"

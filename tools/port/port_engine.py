@@ -1,8 +1,8 @@
 """РџРµСЂРµРЅРѕСЃ СЃРµСЂРІРµСЂРЅРѕР№ С‡Р°СЃС‚Рё Vge РІ src/Mvk.Engine СЃ Р·Р°РјРµРЅРѕР№ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІ РёРјС‘РЅ.
 Р—Р°РїСѓСЃРє: python port_engine.py [--dry]"""
 import os, re, sys, fnmatch
-root = r"E:\Projects\Games\MvkClaude"
-src = os.path.join(root, r"original\src\Vge")
+root = os.environ.get("MVK_ROOT", r"E:\Projects\Games\MvkClaude")
+src = os.path.join(os.environ.get("MVK_ORIG", os.path.join(root, r"original\src")), "Vge")
 dst = os.path.join(root, r"src\Mvk.Engine")
 
 # РЈР¶Рµ РІ Mvk.Core
