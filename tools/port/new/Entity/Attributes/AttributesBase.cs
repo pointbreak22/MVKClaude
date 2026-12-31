@@ -8,7 +8,8 @@ using Mvk.Engine.Realms;
 namespace Mvk.Engine.Entity.Attributes
 {
     /// <summary>
-    /// [ПОВЕДЕНИЕ] Атрибуты игрока: сила, ловкость, интеллект (перенос AttributesBase Vge после dfbd814).
+    /// [ПОВЕДЕНИЕ] Атрибуты игрока: сила, ловкость, интеллект, харизма (перенос AttributesBase Vge после dfbd814,
+    /// харизма и бонусы выносливости из коммитов по 86b97442).
     /// Опыт копит сервер, клиент получает его пакетом S0A. В отличие от оригинала атрибуты только усиливают:
     /// на уровне 0 все коэффициенты равны 1 (как было в игре), к уровню 100 растут шагами по 10 уровней.
     /// В оригинале новичок ломал блоки в 1,5 раза дольше, а урон силы падал с уровнем (см. known-issues).
@@ -18,26 +19,35 @@ namespace Mvk.Engine.Entity.Attributes
         /// <summary>
         /// Число атрибутов
         /// </summary>
-        public const int Count = 3;
+        public const int Count = 4;
 
         /// <summary>
-        /// Сила, ловкость, интеллект
+        /// Сила, ловкость, интеллект, харизма
         /// </summary>
         private readonly AttributeProgress[] _attributes = new AttributeProgress[]
         {
             new AttributeProgress(2.5f),
             new AttributeProgress(1.5f),
-            new AttributeProgress(1f)
+            new AttributeProgress(1f),
+            new AttributeProgress(.5f)
         };
 
         /// <summary>
         /// Ключи перевода: название, сообщение игроку, сообщение всем
         /// </summary>
-        private static readonly string[] _local = new string[] { "Strength{0}", "Agility{0}", "Intelligence{0}" };
+        private static readonly string[] _local = new string[]
+            { "Strength{0}", "Agility{0}", "Intelligence{0}", "Charisma{0}" };
         private static readonly string[] _localLevel = new string[]
-            { "StrengthIncreased{0}", "AgilityIncreased{0}", "IntelligenceIncreased{0}" };
+            { "StrengthIncreased{0}", "AgilityIncreased{0}", "IntelligenceIncreased{0}", "CharismaIncreased{0}" };
         private static readonly string[] _localStage = new string[]
-            { "Player{0}StrengthIncreased{1}", "Player{0}AgilityIncreased{1}", "Player{0}IntelligenceIncreased{1}" };
+        {
+            "Player{0}StrengthIncreased{1}", "Player{0}AgilityIncreased{1}", "Player{0}IntelligenceIncreased{1}",
+            "Player{0}CharismaIncreased{1}"
+        };
+        /// <summary>
+        /// Ключи NBT
+        /// </summary>
+        private static readonly string[] _nbt = new string[] { "Strength", "Agility", "Intelligence", "Charisma" };
 
         /// <summary>
         /// Изменился опыт любого атрибута (на клиенте: пришёл пакет)
@@ -77,6 +87,16 @@ namespace Mvk.Engine.Entity.Attributes
         /// </summary>
         public float GetIntelligenceCharge() => 1f + _attributes[2].Step * .1f;
 
+        /// <summary>
+        /// Прибавка к наибольшей выносливости: +6 за каждые 10 уровней ловкости (у оригинала +30 к 500, те же 6%)
+        /// </summary>
+        public float GetAgilityStaminaBonus() => _attributes[1].Step * 6;
+
+        /// <summary>
+        /// Множитель восстановления выносливости: вдвое быстрее после 60 уровня ловкости (как в оригинале)
+        /// </summary>
+        public float GetAgilityStaminaRegen() => _attributes[1].Level > 60 ? 2 : 1;
+
         #endregion
 
         #region Опыт
@@ -103,6 +123,17 @@ namespace Mvk.Engine.Entity.Attributes
                 player.SendMessage(L.T(_localLevel[index], progress.LevelInt));
             }
             player.SendPacket(new PacketS0APlayerAttributes(index, progress.Total));
+        }
+
+        /// <summary>
+        /// Задать уровень атрибута 0..100 (команда /at, только сервер)
+        /// </summary>
+        public void SetLevel(PlayerServer player, EnumAttribute attribute, int level)
+        {
+            int index = (int)attribute;
+            _attributes[index].SetLevel(System.Math.Clamp(level, 0, AttributeProgress.MaxLevel));
+            Version++;
+            player.SendPacket(new PacketS0APlayerAttributes(index, _attributes[index].Total));
         }
 
         /// <summary>
@@ -143,18 +174,11 @@ namespace Mvk.Engine.Entity.Attributes
         }
 
         /// <summary>
-        /// Короткая строка всех атрибутов для заголовка окна инвентаря: «Сила 3%  Ловкость 12%  Интеллект 0%»
-        /// </summary>
-        public string ToShortText()
-            => L.T(_local[0], _attributes[0].LevelInt) + "   " + L.T(_local[1], _attributes[1].LevelInt)
-                + "   " + L.T(_local[2], _attributes[2].LevelInt);
-
-        /// <summary>
         /// Подсказка со всеми атрибутами
         /// </summary>
         public string GetToolTip()
             => ToText(EnumAttribute.Strength) + ChatStyle.Br + ToText(EnumAttribute.Agility) + ChatStyle.Br
-                + ToText(EnumAttribute.Intelligence);
+                + ToText(EnumAttribute.Intelligence) + ChatStyle.Br + ToText(EnumAttribute.Charisma);
 
         #endregion
 
@@ -163,18 +187,14 @@ namespace Mvk.Engine.Entity.Attributes
         public void WriteToNBT(TagCompound nbt)
         {
             TagCompound tag = new TagCompound();
-            tag.SetInt("Strength", _attributes[0].Total);
-            tag.SetInt("Agility", _attributes[1].Total);
-            tag.SetInt("Intelligence", _attributes[2].Total);
+            for (int i = 0; i < Count; i++) tag.SetInt(_nbt[i], _attributes[i].Total);
             nbt.SetTag("Attributes", tag);
         }
 
         public void ReadFromNBT(TagCompound nbt)
         {
             TagCompound tag = nbt.GetCompoundTag("Attributes");
-            _attributes[0].SetTotal(tag.GetInt("Strength"));
-            _attributes[1].SetTotal(tag.GetInt("Agility"));
-            _attributes[2].SetTotal(tag.GetInt("Intelligence"));
+            for (int i = 0; i < Count; i++) _attributes[i].SetTotal(tag.GetInt(_nbt[i]));
             Version++;
         }
 
@@ -197,6 +217,10 @@ namespace Mvk.Engine.Entity.Attributes
         /// <summary>
         /// Интеллект: навигатор и его заряд
         /// </summary>
-        Intelligence = 2
+        Intelligence = 2,
+        /// <summary>
+        /// Харизма: пока не растёт сама (в оригинале тоже), задаётся командой /at
+        /// </summary>
+        Charisma = 3
     }
 }

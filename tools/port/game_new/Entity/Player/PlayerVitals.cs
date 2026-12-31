@@ -12,6 +12,8 @@ namespace Mvk.Game.Entity.Player
     /// после паузы без урона. Выносливость тратится на бег, прыжок, удар, бросок, блок щитом и натяжение лука,
     /// восстанавливается после короткой паузы без трат; без выносливости бег выключается (клиент), удар и бросок
     /// слабее. Значения — в Mvk2Entities/Vitals.json (если файла нет — значения по умолчанию).
+    /// Из оригинала (по 86b97442): наибольшая выносливость растёт с ловкостью, после 60 уровня ловкости она
+    /// восстанавливается вдвое быстрее, сидя на месте (присед без движения) — в полтора раза быстрее.
     /// </summary>
     public sealed class PlayerVitals
     {
@@ -31,6 +33,7 @@ namespace Mvk.Game.Entity.Player
             public float Draw = .2f;
             public int StaminaDelay = 20;
             public float StaminaRegen = .8f;
+            public float SneakRegen = 1.5f;
             public float WeakFactor = .5f;
             public int RespawnDelay = 20;
             public bool DropOnDeath;
@@ -54,6 +57,7 @@ namespace Mvk.Game.Entity.Player
                     if (s.IsKey("Draw")) c.Draw = s.GetFloat("Draw");
                     if (s.IsKey("StaminaDelay")) c.StaminaDelay = s.GetInt("StaminaDelay");
                     if (s.IsKey("StaminaRegen")) c.StaminaRegen = s.GetFloat("StaminaRegen");
+                    if (s.IsKey("SneakRegen")) c.SneakRegen = s.GetFloat("SneakRegen");
                     if (s.IsKey("WeakFactor")) c.WeakFactor = s.GetFloat("WeakFactor");
                     if (s.IsKey("RespawnDelay")) c.RespawnDelay = Math.Clamp(s.GetInt("RespawnDelay"), 1, 50);
                     if (s.IsKey("DropOnDeath")) c.DropOnDeath = s.GetBool("DropOnDeath");
@@ -104,7 +108,7 @@ namespace Mvk.Game.Entity.Player
         {
             _deadTicks = 0;
             player.SetHealth(player.GetHealthMax());
-            player.SetStamina(PlayerBase.StaminaMax);
+            player.SetStamina(player.GetStaminaMax());
             _healthPrev = player.GetHealth();
             _healTicks = 0;
             player.SetHandPose(false);
@@ -116,6 +120,7 @@ namespace Mvk.Game.Entity.Player
         private int _staminaIdle;
         private bool _groundPrev = true;
         private float _yPrev;
+        private float _xPrev, _zPrev;
 
         /// <summary>
         /// Такт игрока на сервере
@@ -138,7 +143,7 @@ namespace Mvk.Game.Entity.Player
             if (player.CreativeMode || player.IsSpectator() || health <= 0)
             {
                 _healthPrev = health;
-                if (player.GetStamina() < PlayerBase.StaminaMax) player.SetStamina(PlayerBase.StaminaMax);
+                if (player.GetStamina() < player.GetStaminaMax()) player.SetStamina(player.GetStaminaMax());
                 return;
             }
             // Здоровье: пауза после урона, затем понемногу
@@ -155,11 +160,19 @@ namespace Mvk.Game.Entity.Player
             if (player.IsBlocking) spend += c.Guard;
             else if (player.IsHandPose()) spend += c.Draw;
             if (_groundPrev && !player.OnGround && player.PosY > _yPrev + .05f) spend += c.Jump;
+            bool still = player.PosX == _xPrev && player.PosY == _yPrev && player.PosZ == _zPrev;
             _groundPrev = player.OnGround;
+            _xPrev = player.PosX;
             _yPrev = player.PosY;
+            _zPrev = player.PosZ;
             Spend(player, spend);
             if (_staminaIdle > 0) _staminaIdle--;
-            else if (player.GetStamina() < PlayerBase.StaminaMax) player.SetStamina(player.GetStamina() + c.StaminaRegen);
+            else if (player.GetStamina() < player.GetStaminaMax())
+            {
+                float regen = c.StaminaRegen * player.Attributes.GetAgilityStaminaRegen();
+                if (still && player.IsSneaking()) regen *= c.SneakRegen;
+                player.SetStamina(player.GetStamina() + regen);
+            }
         }
 
         /// <summary>

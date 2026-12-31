@@ -16,9 +16,10 @@ namespace Mvk.Game.Client.Gui.Screens
     public class ScreenInventory : ScreenStorage
     {
         /// <summary>
-        /// [ПОВЕДЕНИЕ] Атрибуты игрока (сила, ловкость, интеллект) в заголовке окна
+        /// [ПОВЕДЕНИЕ] Атрибуты игрока (сила, ловкость, интеллект, харизма) столбиком под персонажем, мелким
+        /// шрифтом (у оригинала с 86b97442 там же четыре полоски с уровнями)
         /// </summary>
-        private readonly Label _labelAttributes;
+        private readonly Label[] _labelAttributes = new Label[AttributesBase.Count];
         /// <summary>
         /// Версия атрибутов, по которой собран текст
         /// </summary>
@@ -27,21 +28,27 @@ namespace Mvk.Game.Client.Gui.Screens
         public ScreenInventory(WindowMvk window) : base(window, 262)
         {
             _biasY = 27;
-            _labelAttributes = new Label(window, window.Render.FontMain, 280, 16, "");
-            _labelAttributes.SetTextAlight(EnumAlight.Right, EnumAlightVert.Top);
+            for (int i = 0; i < _labelAttributes.Length; i++)
+            {
+                _labelAttributes[i] = new Label(window, window.GetRender().FontSmall, 136, 8, "");
+                _labelAttributes[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+            }
             _windowMvk.Game.TrancivePacket(new PacketC0EClickWindow((byte)EnumActionClickWindow.OpenInventory));
         }
 
         protected override void _OnInitialize()
         {
             base._OnInitialize();
-            _AddControls(_labelAttributes);
+            for (int i = 0; i < _labelAttributes.Length; i++) _AddControls(_labelAttributes[i]);
         }
 
         protected override void _OnResized()
         {
             base._OnResized();
-            _labelAttributes.SetPosition(PosX + WidthWindow - 28 - 280, PosY + 9);
+            for (int i = 0; i < _labelAttributes.Length; i++)
+            {
+                _labelAttributes[i].SetPosition(PosX + 51, PosY + _biasY + 147 + i * 8);
+            }
         }
 
         public override void Draw(float timeIndex)
@@ -50,7 +57,10 @@ namespace Mvk.Game.Client.Gui.Screens
             if (_attributesVersion != attributes.Version)
             {
                 _attributesVersion = attributes.Version;
-                _labelAttributes.SetText(attributes.ToShortText());
+                for (int i = 0; i < _labelAttributes.Length; i++)
+                {
+                    _labelAttributes[i].SetText(attributes.ToText((EnumAttribute)i));
+                }
             }
             base.Draw(timeIndex);
         }

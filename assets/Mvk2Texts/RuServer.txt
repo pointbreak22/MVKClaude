@@ -34,3 +34,11 @@ CommandsRegenNotPlayer:Команду перегенерации может вы
 PlayerEntry{0}:Игрок {0} вошёл в игру
 PlayerRemove{0}{1}:Игрок {0} вышел из игры: {1}
 CommandsRegenNoChunk:Чанк под игроком не загружен
+CommandsAtNotPlayer:Команду атрибутов может выполнить только игрок
+CommandsAtStrength{0}{1}:Игрок {0}: сила задана {1}%
+CommandsAtAgility{0}{1}:Игрок {0}: ловкость задана {1}%
+CommandsAtIntelligence{0}{1}:Игрок {0}: интеллект задан {1}%
+CommandsAtCharisma{0}{1}:Игрок {0}: харизма задана {1}%
+CommandsAtErrorParmaType:Нет такого атрибута: strength (s), agility (a), intelligence (i), charisma (c)
+CommandsAtErrorParmaLevel:Уровень атрибута от 0 до 100
+CommandsAtErrorParmas:Формат: /at атрибут уровень, например /at a 60

@@ -73,6 +73,7 @@ assets/                   ресурсы из res/Assets (копируются �
   `--backend vulkan|opengl` бэкенд графики (по умолчанию OpenGL); `--no-kit` без стартового набора и спавна врагов (сверка), `--no-spawn` без спавна врагов; `--orbit N` камера третьего лица повёрнута вокруг игрока на N градусов (вид сбоку), `--orbit-dist N` её расстояние в блоках;
   `--test-scene` тестовая сцена RHI этапа 4)
 - Сервер: `dotnet run --project src/Hosts/Mvk.Server`
+- Пересборка из `tools/port` в git worktree: `MVK_ROOT=<путь worktree>`, `MVK_ORIG=<основной>\original\src`.
 
 ## Проверка паритета с оригиналом
 - `tests/Mvk.Game.Tests/Golden/` хранит хэши чанков, снятые со старого генератора
@@ -131,4 +132,4 @@ OpenGL, `Mvk.Platform` (ввод через `InputActionMap`, звук OpenAL, `
 Этап 10 идёт: 10.1 готов (`Mvk.Rendering.Vulkan`, `--backend vulkan`, игра целиком на Vulkan, шейдеры GLSL 330 → 450
 через `GlslToVulkan` и Shaderc). 10.2 готов (два кадра в полёте, Vulkan 208 кадров/с против 191 у OpenGL, сцены совпадают). Технические улучшения: `ViewState` вместо статического `Gi`, `Registries` и регистрация один раз на процесс,
 включаемый режим генерации Parallel (по умолчанию Original). Частицы в Engine (`ParticleList`), Nullable в Engine Network и Util, 16-битные индексы, тест бэкендов
-`RenderBackendTests`. Этап 8 (две руки) ждёт описания управления от пользователя. Новых тестов на каждый шаг не пишем. Android отложен. См. `docs/progress.md`.
+`RenderBackendTests`. Новые коммиты оригинала перенесены выборочно по `86b97442` (31.12: навигатор, атрибуты с харизмой, `/at`). Этап 8 (две руки) ждёт описания управления от пользователя. Новых тестов на каждый шаг не пишем. Android отложен. См. `docs/progress.md`.

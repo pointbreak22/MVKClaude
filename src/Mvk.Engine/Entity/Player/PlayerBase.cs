@@ -96,7 +96,12 @@ namespace Mvk.Engine.Entity.Player
         /// <summary>
         /// [ПОВЕДЕНИЕ] Задать выносливость (сервер)
         /// </summary>
-        public void SetStamina(float stamina) => MetaData.UpdateObject(2, Math.Clamp(stamina, 0, StaminaMax));
+        public void SetStamina(float stamina) => MetaData.UpdateObject(2, Math.Clamp(stamina, 0, GetStaminaMax()));
+
+        /// <summary>
+        /// [ПОВЕДЕНИЕ] Наибольшая выносливость с прибавкой от ловкости
+        /// </summary>
+        public float GetStaminaMax() => StaminaMax + Attributes.GetAgilityStaminaBonus();
 
         #endregion
 

@@ -725,7 +725,12 @@ namespace Mvk.Engine.Entity.Player
             Eye.Update();
             Fov.Update();
             // [ПОВЕДЕНИЕ] Без выносливости бег прекращается (в выживании)
-            if (IsSprinting() && !CreativeMode && GetStamina() <= 0) Movement.SetSprinting(false);
+            if (!CreativeMode && GetStamina() <= 0)
+            {
+                if (IsSprinting()) Movement.SetSprinting(false);
+                // [ПОВЕДЕНИЕ] Без выносливости и прыжок (как в оригинале)
+                if (Movement.Jump) Movement.SetJump(false);
+            }
 
             // Обновить активное действие рук
             _handManager.Update();

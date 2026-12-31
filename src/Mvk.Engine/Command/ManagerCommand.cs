@@ -23,6 +23,7 @@ namespace Mvk.Engine.Command
             Registration(new CommandTime(server));
             Registration(new CommandSeed(server));
             Registration(new CommandWeather(server));
+            Registration(new CommandAttribute(server));
 
             server.ModServer.InitCommand(this);
 

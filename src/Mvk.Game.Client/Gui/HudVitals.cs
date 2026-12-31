@@ -37,7 +37,7 @@ namespace Mvk.Game.Client.Gui
             if (player.CreativeMode || player.IsSpectator()) return false;
             float max = Math.Max(1, player.GetHealthMax());
             float health = Math.Clamp(player.GetHealth() / max, 0, 1);
-            float stamina = Math.Clamp(player.GetStamina() / PlayerBase.StaminaMax, 0, 1);
+            float stamina = Math.Clamp(player.GetStamina() / player.GetStaminaMax(), 0, 1);
             // Плавное догоняние значения
             float k = Math.Clamp(deltaTime / 120f, 0, 1);
             _health = _health < 0 ? health : _health + (health - _health) * k;
